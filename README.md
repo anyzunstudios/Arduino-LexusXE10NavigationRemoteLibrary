@@ -1,129 +1,175 @@
-# LexusNavController
+# AE&D NEC2 Decoder Library
 
-An Arduino library to interface with the **Lexus IS200 / IS300 / Toyota Altezza XE10 Navigation Controller** (model years 1998–2005).  
+**v0.2.0-alpha · Arduino · AVR / ESP32 / Raspberry Pi Pico (RP2040 & RP2350)**
 
-**Note:** Download the NicoHood's HID library to ensure 100% compatibility: https://github.com/NicoHood/HID
+A passive, portable decoder for NEC and NEC2 digital remote-control signals, including the OEM wired navigation controller for the Lexus IS200 / IS300 and Toyota Altezza (XE10 family, approximately 1998–2005). Developed by **AE&D — Anyzun Electronics & Development**.
 
----
+> **Protocol correction:** the previous release interpreted the wired controller as a 2400-baud UART. Direct waveform captures on the tested XE10 controller establish that its signal is extended **NEC2**, not UART. The historical implementation, including its original README and examples, is preserved without modification in [OLD-Version](https://github.com/anyzunstudios/Arduino-LexusNavController/tree/OLD-Version).
 
-## Overview  
+## Features
 
-The Lexus/Toyota Navigation Remote Controller is located in the center console and was originally designed to operate the OEM GPS navigation system.  
-However, the OEM navigation system is now obsolete and often replaced by modern Android head units — which leaves the remote controller unused once the OEM navigation system is removed.  
+- Generic standard/extended NEC and NEC2 decoding, including classic short repeats and NEC2 full-frame repeats.
+- 18 verified button codes for the wired Lexus navigation controller, including all eight joystick directions.
+- Non-blocking, interrupt-driven capture; no external libraries or IRremote required.
+- Two examples: `NEC2Decoder` (generic), `LexusRemoteDecoder` (named Lexus buttons).
+- One input per sketch, selectable GPIO and polarity; raw frame, address, command, inverse byte, timing and validity exposed.
+- Receive-only: no vehicle-bus transmission or automatic USB HID actions.
 
-Since there is no public documentation (it is not AVC-LAN nor BEAN MPX), this project was born from **reverse engineering** the controller through trial and error.  
+## Protocol: verified wired controller
 
-The research revealed that the device behaves as a simple **unidirectional UART transmitter** at **2400 baud, 5V TTL logic**, which makes it fully compatible with most Arduino boards (Uno, Mega, Nano, etc.).  
-With a simple voltage divider, it also works with 3.3V microcontrollers (ESP32, Arduino Pro Micro, etc.).  
+The tested controller produces a unidirectional, idle-high, active-low digital signal (5.02 V at idle relative to common ground). Observed timing:
 
----
+| Field | Measured / decoded |
+|---|---|
+| Header | ~8.923 ms LOW + ~4.463 ms HIGH |
+| Bit mark | ~558 µs LOW |
+| Logical 0 space | ~558 µs HIGH |
+| Logical 1 space | ~1.674 ms HIGH |
+| Frame | 32 bits, LSB first per byte |
+| Extended address | `0x4480` (wire bytes `80 44`) |
+| Integrity | command XOR inverse = `0xFF` |
+| Held button | full frame repeated every ~107.646 ms (9.29 frames/s) |
 
-## Features  
+Example: MENU transmits `80 44 CE 31` in wire order, represented as `0x31CE4480` by the decoder. A first full frame alone is indistinguishable from NEC; successive identical full frames establish NEC2 behaviour. Button changes produce a new command even when they occur without releasing the joystick. No distinct release frame was observed; release/long-press policy belongs to the consuming application.
 
-- Decode button presses from the Lexus/Toyota Nav Controller.  
-- Lightweight API for simple integration (`if(nav.press == LNR_BTN_MAP) { ... }`).  
-- Known button patterns stored separately (easy to extend).
-- 4 Examples included.
-- Supports Keyboard, Mouse and Joysitck emulation (Thanks to NicoHood's HID Library).
+### Wireless infrared remote (experimental compatibility)
 
----
+The Lexus IS200/IS300/Toyota Altezza infrared navigation remote is **possibly compatible** with this library. NEC/NEC2 timing is supported by the generic decoder, but the IR version's protocol variant, extended address, complete command map and repeat behaviour have **not yet been verified end-to-end (100%)**. Use a demodulating IR receiver suitable for the remote's carrier frequency, not a bare photodiode, and connect its logic output and common ground according to its datasheet. Start with `NEC2Decoder` and compare the captured address, command bytes and repeat timing against the wired map before using `LexusRemoteDecoder`. No blanket claim of compatibility across all model years or part numbers is made.
 
-## Pinout (R15 – Satnav Controller)  
+## R15 connector — wired navigation controller
 
-![R15 Connector](docs/R15_Satnav_Controller.png)  
+![R15 connector reference](docs/R15_Satnav_Controller.png)
 
-| Pin | Wire Color   | Voltage   | Description |
-|-----|--------------|-----------|-------------|
-| 1   | Orange       | +5V       | TX signal from Nav Controller (RE) |
-| 2   | Green        | +12V      | Illumination + (Ill+) |
-| 3   | Grey         | +12V      | ACC (switched +12V supply) |
-| 4   | Black/Tape   | –5V       | Signal ground for TX (SGND) — *not used* |
-| 5   | Green-White  | –12V      | Illumination ground (Ill–) — *not used* |
-| 6   | Brown        | –12V/–5V  | Device ground (connect to Arduino GND) |
+| Pin | OEM wire colour | Signal | Connection / function |
+|---:|---|---|---|
+| 1 | Orange (shielded) | RE / TX DATA | ~5 V logic, NEC2 output; condition for 3.3 V GPIO |
+| 2 | Green | ILL+ | +12 V illumination supply (optional for bench decoding) |
+| 3 | Grey | ACC | Switched +12 V supply to controller |
+| 4 | Shield / black | SGND | Signal ground / shield; left unconnected in the tested setup |
+| 5 | Green-white | ILL− | Illumination return; not a negative 12 V rail |
+| 6 | Brown | GND | Common device ground; connect to power-supply negative and MCU GND |
 
-⚠️ **Note:** Signals at +5V/–5V can also be handled as +3.3V/–3.3V if using a 3.3V MCU, but always use a regulator or voltage divider.  
+Confirm the connector orientation, wire colours and pin numbers against your own vehicle/controller before applying power. The illustration is a connector reference, not a universal harness guarantee. ACC and ILL are automotive supply lines, **never GPIO inputs**. Do not treat ground as a negative voltage rail. For bench testing, use a fused/current-limited regulated 12 V supply. Power the MCU separately; share the common ground. Leave illumination and SGND unconnected for initial testing unless your harness documentation requires otherwise.
 
----
+### Default MCU input pins
 
-## Arduino Wiring Example (Arduino UNO)  
+| Platform | Default input | Ground |
+|---|---|---|
+| Arduino UNO / Nano classic / Mega 2560 (AVR) | D2 | GND |
+| ESP32 / ESP32-C3 / ESP32-S3 | GPIO4 | GND |
+| Raspberry Pi Pico / Pico 2 | GP4 (physical pin 6) | physical pin 8 or 38 |
+| RP2040 Zero | GP4 | GND (consult board pinout) |
 
-| Arduino Pin | Nav Controller Pin |
-|-------------|---------------------|
-| D8          | 1 (TX – RE) |
-| GND         | 6 (Ground) |
+For a **5 V AVR board**, a verified 0–5 V logic signal can be connected to D2 and common ground. Never connect ACC directly. For a 3.3 V board, use level adaptation even if a particular GPIO is specified as fault-tolerant. Choose a pin that supports edge interrupts; the pin is configurable in `nec::begin(pin, activeLow)`.
 
----
+### 5 V → 3.3 V resistor divider (1 kΩ + 2 kΩ)
 
-### Voltage Divider: 5V → 3.3V  
+For an approximately 5 V logic output on a controlled bench, use **R1 = 1 kΩ in series from the controller and R2 = 2 kΩ from the input junction to ground** (not the other way round).
 
-If you are using a 3.3V MCU (e.g. ESP32, Arduino Pro Micro), you should reduce the 5V TX signal from the Nav Controller to 3.3V.  
-This can be achieved with a simple resistor divider.  
+```text
+R15 pin 1 (RE, ~5 V) ── R1 1 kΩ ──┬── MCU input (D2 / GPIO4 / GP4)
+                                   │
+                                 R2 2 kΩ
+                                   │
+R15 pin 6 (GND) ───────────────────┴── MCU GND / power-supply GND
+```
 
-**Required components:**  
-- 1 × 1 kΩ resistor  
-- 1 × 2 kΩ resistor  
-- Jumper wires  
+`Vout = Vin × R2 / (R1 + R2)`; at 5.00 V the nominal output is 3.33 V (at the measured 5.02 V, ~3.35 V). Use 1% resistors and verify the actual input voltage, including resistor tolerance and signal peaks, against the selected MCU's datasheet. If the board requires a strict ≤3.3 V input, use more margin (e.g. **1.2 kΩ series + 2 kΩ to ground**, nominal 3.125 V at 5 V) or an appropriate 5 V-tolerant, 3.3 V-output logic buffer, checking VIH/VIL as well. A divider is not an automotive transient-protection circuit; use proper signal protection/conditioning for permanent installation. Never drive an unpowered MCU input. Connect common ground first with power off, verify voltage before connecting DATA, and apply power before signal.
 
-**Wiring schematic:**  
+## Installation and first test
 
-![Voltage Divider](docs/VoltageDivider_5Vto3V3.png)  
+1. Download the [main ZIP](https://github.com/anyzunstudios/Arduino-LexusNavController/archive/refs/heads/main.zip) or clone this repository. In Arduino IDE, choose **Sketch → Include Library → Add .ZIP Library**, or place the repository directory (containing `library.properties` and `src/`) under your Arduino `libraries` directory.
+2. Install/select the appropriate board core: Arduino AVR Boards, Espressif ESP32, or Earle Philhower's Arduino-Pico core (for RP2040/RP2350). For ESP32-C3/S3 with native USB, enable USB CDC On Boot if required by the board.
+3. Open **File → Examples → AEandD NEC2 Decoder → LexusRemoteDecoder** (or `NEC2Decoder` for any NEC/NEC2 source).
+4. Select the correct board and port, compile, upload, open Serial Monitor at **115200 baud** (debug link only, not the controller protocol). Press a button. No arm command required; `?` prints the version/configuration.
 
-Connect the resistors as shown:  
-- The **5V signal** from the Nav Controller goes into **R1 (1 kΩ)**.  
-- The junction between **R1** and **R2 (2 kΩ)** is connected to the Arduino/ESP32 RX pin (e.g. **D8**).  
-- **R2** is tied to **GND**.  
-- This reduces the voltage safely to around **3.3V**.  
+Example serial output (illustrative values based on the real MENU capture):
 
----
+```text
+#1 t=100000 delta=0 NEC_FULL addr=0x4480 cmd=0xCE inv=0x31 raw=0x31CE4480 check=OK EXTENDED button=MENU
+#2 t=207645 delta=107645 NEC2_FULL_REPEAT addr=0x4480 cmd=0xCE inv=0x31 raw=0x31CE4480 check=OK EXTENDED button=MENU
+```
 
-## Getting Started  
+## API example
 
-1. Clone or download this repository.  
-2. Copy the `LexusNavController` folder into your `Arduino/libraries/` directory.  
-3. Restart the Arduino IDE.  
-4. Open the included **examples** (File → Examples → LexusNavController).  
-5. Upload and test — button presses will now be decoded and available in your sketch.  
+```cpp
+#include <AEandD_NEC2.h>
 
----
+void setup() {
+  Serial.begin(115200);
+  if (!nec::begin()) {
+    Serial.println("Invalid interrupt pin");
+  }
+}
 
-## Roadmap  
+void loop() {
+  nec::Frame f{};
+  while (nec::readLexus(f)) {
+    Serial.print(nec::buttonName(f));
+    Serial.print(" 0x");
+    Serial.print(f.command, HEX);
+    Serial.println(nec::isRepeat(f) ? " HOLD" : " FIRST");
+  }
+  if (nec::takeDropped()) Serial.println("Capture overflow");
+}
+```
 
-- [x] Basic decoding of known button patterns.  
-- [x] Example sketches (button check, sniffer).  
-- [x] Add support for dynamic/custom patterns.  
-- [ ] Add support for IR (wireless) Nav Controller.  
-- [ ] Full documentation of all button codes.  
-- [ ] Publish to Arduino Library Manager.  
+| Function | Behaviour |
+|---|---|
+| `nec::begin(pin, activeLow)` | Start capture; default pin depends on board, default active LOW |
+| `nec::read(frame)` | Generic NEC/NEC2 input, including invalid/orphan frames |
+| `nec::readLexus(frame)` | Valid mapped Lexus frames at address `0x4480` only |
+| `nec::buttonName(frame)` | Return mapped button name |
+| `nec::isRepeat(frame)` | Identify NEC short or NEC2 full-frame repeat |
+| `nec::takeDropped()` | Get and clear dropped-edge count |
+| `nec::end()` | Stop capture and reset decoder |
 
----
+`read` and `readLexus` consume the same queue; use one of them. `Frame` contains `kind`, `start_us`, `delta_us`, `raw`, `address`, `command`, `inverse`, `extended`, `valid`. Calls belong in setup/loop, not ISR or concurrent tasks. A held button repeats on the wire; the library does not synthesise RELEASE events. If a direction changes, process the new valid command rather than relying solely on a repeat flag.
 
-## Demo Video  
+## Button map (verified wired controller)
 
-[![Watch the video](https://img.youtube.com/vi/WodipJFz0is/0.jpg)](https://www.youtube.com/watch?v=WodipJFz0is)
+All commands use extended address `0x4480`:
 
----
+| Button | Command | Button | Command |
+|---|---|---|---|
+| UP | `C0` | DOWN | `C1` |
+| RIGHT | `C2` | LEFT | `C3` |
+| UP_RIGHT | `C4` | DOWN_RIGHT | `C5` |
+| UP_LEFT | `C6` | DOWN_LEFT | `C7` |
+| ENTER | `C8` | DESTINATION | `CB` |
+| BACK | `CC` | MENU | `CE` |
+| MAP | `CF` | PLUS | `D0` |
+| MINUS | `D1` | DISPLAY | `D2` |
+| OFF | `89` | INFO | `94` |
 
-## Motivation  
+Holding MAP for ~9.26 s produced 87 identical `CF` frames; **no separate VOICE command observed**. A receiver may interpret a long press as Voice; this remains application behaviour, not a verified additional command. Full inverse bytes and sample-frame references are in [BUTTON_MAP.md](extras/BUTTON_MAP.md).
 
-This is my very first public electronics + reverse engineering project.  
-I am not a professional engineer — just a car enthusiast and DIY tinkerer who wanted to give new life to the Lexus/Toyota Navigation Remote Controller.  
+## Build and verification
 
-With this library, you can:  
-- Decode button presses from the Nav Controller.  
-- Integrate the controller into custom projects (e.g. Android head units, CAN bus bridges, custom dashboards).  
-- Extend it with your own patterns and key mappings.  
+- Original wired-controller captures and all 18 physical button labels verified on Pico 2 using the preceding decoder; v0.2.0-alpha retains that decoding logic.
+- 18 successful example builds across nine targets: UNO, Nano, Mega 2560, Pico, Pico 2, RP2040 Zero, ESP32, ESP32-C3 and ESP32-S3.
+- Four host-side software tests cover captured timing, all known mappings, invalid frames, classic/NEC2 repeats, rollover and the Arduino API/overflow.
+- Physical testing of this portable release on AVR and ESP32 and confirmation of the IR controller remain pending.
 
----
+See [build results](extras/BUILD_RESULTS.txt), [test results](extras/TEST_RESULTS.txt), [changelog](CHANGELOG.md) and [tests](extras/tests). Precompiled binaries for the corresponding targets are under [extras/compiled](extras/compiled/). For Pico, use the UF2 for your exact board; for AVR and ESP32, uploading the example through Arduino IDE is recommended.
 
-## License  
+Example command:
 
-MIT License — see [LICENSE](LICENSE).  
+```sh
+arduino-cli compile --fqbn arduino:avr:uno --library . examples/LexusRemoteDecoder
+```
 
+Repeat the host-side tests (C++11):
 
+```sh
+for f in extras/tests/test_all_frames.cpp extras/tests/test_buttons.cpp extras/tests/test_nec.cpp; do
+  c++ -std=c++11 -Wall -Wextra -Werror "$f" -o /tmp/aend-test && /tmp/aend-test || exit 1
+done
+c++ -std=c++11 -Wall -Wextra -Werror -DARDUINO_ARCH_AVR \
+  -Iextras/tests/arduino_stub -Isrc extras/tests/test_library_api.cpp \
+  src/AEandD_NEC2.cpp -o /tmp/aend-api && /tmp/aend-api
+```
 
+## About AE&D
 
-
-
-
-
-
+[Anyzun Electronics & Development](https://www.aend-tech.com) — independent automotive electronics and protocol research. This project is not affiliated with Toyota or Lexus. The original controller can be reused in custom projects without relying on the obsolete navigation system. The previous UART implementation is retained in the [OLD-Version](https://github.com/anyzunstudios/Arduino-LexusNavController/tree/OLD-Version) branch for historical reference.

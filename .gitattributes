@@ -1,0 +1,4 @@
+# Preserve precompiled Intel HEX files exactly, including CRLF.
+extras/compiled/**/*.hex binary
+extras/compiled/**/*.bin binary
+extras/compiled/**/*.uf2 binary

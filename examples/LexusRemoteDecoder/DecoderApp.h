@@ -1,0 +1,70 @@
+#pragma once
+#include <Arduino.h>
+#include <AEandD_NEC2.h>
+
+#ifndef NEC_INPUT_PIN
+#define NEC_INPUT_PIN nec::DEFAULT_PIN
+#endif
+#ifndef NEC_ACTIVE_LOW
+#define NEC_ACTIVE_LOW 1
+#endif
+static uint32_t frameCount=0;
+static bool inputReady=false;
+static void hexFixed(uint32_t value,uint8_t digits) {
+  for (int8_t i=digits-1;i>=0;--i) {
+    uint8_t n=(value>>(4*i))&15;
+    Serial.write(char(n<10 ? '0'+n : 'A'+n-10));
+  }
+}
+static void report(const nec::Frame& f) {
+  ++frameCount;
+  if (!Serial) return;
+  Serial.print('#'); Serial.print(frameCount);
+  Serial.print(F(" t=")); Serial.print(f.start_us);
+  Serial.print(F(" delta=")); Serial.print(f.delta_us);
+  Serial.print(' ');
+  switch (f.kind) {
+    case nec::Kind::Full: Serial.print(F("NEC_FULL")); break;
+    case nec::Kind::FullRepeat: Serial.print(F("NEC2_FULL_REPEAT")); break;
+    case nec::Kind::ShortRepeat: Serial.print(F("NEC_SHORT_REPEAT")); break;
+    case nec::Kind::OrphanRepeat: Serial.println(F("NEC_ORPHAN_REPEAT")); return;
+  }
+  Serial.print(F(" addr=0x")); hexFixed(f.address,4);
+  Serial.print(F(" cmd=0x")); hexFixed(f.command,2);
+  Serial.print(F(" inv=0x")); hexFixed(f.inverse,2);
+  Serial.print(F(" raw=0x")); hexFixed(f.raw,8);
+  Serial.print(f.valid ? F(" check=OK") : F(" check=BAD"));
+  Serial.print(f.extended ? F(" EXTENDED") : F(" CLASSIC"));
+#if LEXUS_REMOTE_MODE
+  Serial.print(F(" button="));
+  Serial.print(nec::buttonName(f.address,f.command,f.extended,f.valid));
+#endif
+  Serial.println();
+}
+static void printHelp() {
+#if LEXUS_REMOTE_MODE
+  Serial.print(F("# AE&D Lexus Remote Decoder"));
+#else
+  Serial.print(F("# AE&D NEC/NEC2 Decoder"));
+#endif
+  Serial.print(F(" v0.2.0-alpha | GPIO/D"));
+  Serial.print(NEC_INPUT_PIN);
+  Serial.println(F(" | live | 115200 baud | ?=help"));
+  if (!inputReady) Serial.println(F("# ERROR: selected pin does not support external interrupts"));
+}
+void setup() {
+  Serial.begin(115200);
+  inputReady=nec::begin(NEC_INPUT_PIN,NEC_ACTIVE_LOW);
+}
+void loop() {
+  static bool connected=false;
+  if (Serial && !connected) { connected=true; printHelp(); }
+  if (!Serial) connected=false;
+  if (Serial.available() && Serial.read()=='?') printHelp();
+  if (!inputReady) { delay(10); return; }
+  nec::Frame f{};
+  while (nec::read(f)) report(f);
+  uint32_t lost=nec::takeDropped();
+  if (lost && Serial) { Serial.print(F("# ERROR capture overflow, dropped=")); Serial.println(lost); }
+  delay(1);
+}
