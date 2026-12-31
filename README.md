@@ -39,6 +39,8 @@ The Lexus IS200/IS300/Toyota Altezza infrared navigation remote is also a promis
 - The docking base is powered by **12 V**, just like the fixed (wired) navigation controller.
 - The base outputs a **5 V digital NEC2 signal**.
 - Command reception through the base works only when the remote is seated in its docking cradle. The remote's backlighting also operates only while it is docked.
+- When the remote is removed from its cradle, a separate IR receiver located at the upper-right corner of the original navigation screen (as viewed when facing the screen) receives its commands.
+- The remote has two IR emitters: one pointing forwards towards the screen, and another pointing downwards towards the docking base.
 
 Although the signal protocol matches the decoder, full compatibility with the wired controller's extended address, button map and repeat behaviour has not yet been confirmed. Use `NEC2Decoder` to capture and compare frames before relying on `LexusRemoteDecoder`.
 
