@@ -32,9 +32,18 @@ The tested controller produces a unidirectional, idle-high, active-low digital s
 
 Example: MENU transmits `80 44 CE 31` in wire order, represented as `0x31CE4480` by the decoder. A first full frame alone is indistinguishable from NEC; successive identical full frames establish NEC2 behaviour. Button changes produce a new command even when they occur without releasing the joystick. No distinct release frame was observed; release/long-press policy belongs to the consuming application.
 
-### Wireless infrared remote (experimental compatibility)
+### Wireless infrared remote and docking base (experimental compatibility)
 
-The Lexus IS200/IS300/Toyota Altezza infrared navigation remote is **possibly compatible** with this library. NEC/NEC2 timing is supported by the generic decoder, but the IR version's protocol variant, extended address, complete command map and repeat behaviour have **not yet been verified end-to-end (100%)**. Use a demodulating IR receiver suitable for the remote's carrier frequency, not a bare photodiode, and connect its logic output and common ground according to its datasheet. Start with `NEC2Decoder` and compare the captured address, command bytes and repeat timing against the wired map before using `LexusRemoteDecoder`. No blanket claim of compatibility across all model years or part numbers is made.
+The Lexus IS200/IS300/Toyota Altezza infrared navigation remote is also a promising candidate for this library. Preliminary bench observations on the IR version establish the following:
+
+- The docking base is powered by **12 V**, just like the fixed (wired) navigation controller.
+- The base outputs a **5 V digital NEC2 signal**.
+- Command reception through the base works only when the remote is seated in its docking cradle. The remote's backlighting also operates only while it is docked.
+
+Although the signal protocol matches the decoder, full compatibility with the wired controller's extended address, button map and repeat behaviour has not yet been confirmed. Use `NEC2Decoder` to capture and compare frames before relying on `LexusRemoteDecoder`.
+
+**Pinout pending:** further bench tests are currently needed to identify the IR docking base's connector pinout. The verified pinout and wiring details will be added to this repository soon. Do not assume that the wired controller's R15 connector pinout also applies to the IR base. For 3.3 V microcontrollers, level-shift the verified 5 V data output as described below once the correct signal and ground pins have been identified.
+
 
 ## R15 connector — wired navigation controller
 
@@ -149,7 +158,7 @@ Holding MAP for ~9.26 s produced 87 identical `CF` frames; **no separate VOICE c
 - Original wired-controller captures and all 18 physical button labels verified on Pico 2 using the preceding decoder; v0.2.0-alpha retains that decoding logic.
 - 18 successful example builds across nine targets: UNO, Nano, Mega 2560, Pico, Pico 2, RP2040 Zero, ESP32, ESP32-C3 and ESP32-S3.
 - Four host-side software tests cover captured timing, all known mappings, invalid frames, classic/NEC2 repeats, rollover and the Arduino API/overflow.
-- Physical testing of this portable release on AVR and ESP32 and confirmation of the IR controller remain pending.
+- Physical testing of this portable release on AVR and ESP32, plus verification of the IR docking base pinout and full button-map compatibility, remain pending.
 
 See [build results](extras/BUILD_RESULTS.txt), [test results](extras/TEST_RESULTS.txt), [changelog](CHANGELOG.md) and [tests](extras/tests). Precompiled binaries for the corresponding targets are under [extras/compiled](extras/compiled/). For Pico, use the UF2 for your exact board; for AVR and ESP32, uploading the example through Arduino IDE is recommended.
 
