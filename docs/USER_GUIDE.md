@@ -30,6 +30,16 @@ This is a receive-only library. It does not transmit vehicle-bus frames or repla
 
 ## 2. Identify and wire the remote
 
+#### Remote variants by market
+
+| Controller | Europe / US | Japan |
+|---|---|---|
+| **Wired (R15)** | <img src="remotes/Wired_EU_US.jpg" alt="Wired EU/US navigation controller" width="240"> | <img src="remotes/Wired_JP.jpg" alt="Wired Japanese navigation controller" width="240"> |
+| **Wireless IR (D45)** | <img src="remotes/IR_EU_US.jpg" alt="Wireless IR EU/US navigation remote" width="240"> | <img src="remotes/IR_JP.jpg" alt="Wireless IR Japanese navigation remote" width="240"> |
+
+**Photo notes:** The photographed EU/US wired controller has a 3D-printed joystick repair; the original `ENT` (ENTER) marking is therefore not visible. The centre button retains its ENTER function. The Japanese wired controller has a button marked TV in the position labelled OFF on the EU/US unit; its exact raw command has not yet been individually confirmed, so do not assume interchangeability. The Japanese IR handset uses Japanese labels for MENU, zoom, ENTER, POS and DISP. The photographs illustrate physical variants, not a guarantee of compatibility with every market/model-year combination.
+
+
 ### Wired remote (six positions, R15)
 ![R15 connector reference](R15_Satnav_Controller.png)
 

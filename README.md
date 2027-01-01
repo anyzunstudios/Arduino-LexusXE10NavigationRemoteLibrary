@@ -14,6 +14,15 @@ Developed by **AE&D — Anyzun Electronics & Development**.
 - **Wired navigation controller (R15):** fixed remote with six-position connector.
 - **Wireless IR remote (D45):** removable remote with five-position docking base. The base receives commands while the remote is docked. See the [IR details and connector photo](#d45-connector--infrared-docking-base-toyota-86825-53010).
 
+#### Remote variants by market
+
+| Controller | Europe / US | Japan |
+|---|---|---|
+| **Wired (R15)** | <img src="docs/remotes/Wired_EU_US.jpg" alt="Wired EU/US navigation controller" width="240"> | <img src="docs/remotes/Wired_JP.jpg" alt="Wired Japanese navigation controller" width="240"> |
+| **Wireless IR (D45)** | <img src="docs/remotes/IR_EU_US.jpg" alt="Wireless IR EU/US navigation remote" width="240"> | <img src="docs/remotes/IR_JP.jpg" alt="Wireless IR Japanese navigation remote" width="240"> |
+
+**Photo notes:** The photographed EU/US wired controller has a 3D-printed joystick repair; the original `ENT` (ENTER) marking is therefore not visible. The centre button retains its ENTER function. The Japanese wired controller has a button marked TV in the position labelled OFF on the EU/US unit; its exact raw command has not yet been individually confirmed, so do not assume interchangeability. The Japanese IR handset uses Japanese labels for MENU, zoom, ENTER, POS and DISP. The photographs illustrate physical variants, not a guarantee of compatibility with every market/model-year combination.
+
 ### 2. Connect it safely
 Use a fused/current-limited regulated 12 V supply for ACC and connect the remote and microcontroller grounds together. The controller's data line is approximately 5 V at idle; **never connect a 12 V supply wire to a GPIO.** For a 3.3 V board, use level adaptation and confirm actual voltage (see the [divider and pinout](#5-v--33-v-resistor-divider-1-kω--2-kω)). Do not drive an unpowered input.
 
