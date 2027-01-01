@@ -77,9 +77,6 @@ Reference: *Toyota Altezza 1998–2005: service and repair manual*, Legion-Avtod
 
 #### Service manual diagrams and terminal checks (English)
 
-<details>
-<summary>Show the four wiring and terminal-test reference images</summary>
-
 The following extracts are English translations of the reference manual identified above. The original connector numbers, signal names, wiring and test values are retained. The second wiring diagram was already labelled in English.
 
 **Navigation system wiring — IR receiver and connection to the display**
@@ -97,8 +94,6 @@ The following extracts are English translations of the reference manual identifi
 **Connector A — terminal checks, pins 4–5**
 
 ![Connector A terminal tests for ILL+ and ACC (English translation)](docs/IR_D45_Terminal_Test_Pins_4-5_EN.png)
-
-</details>
 
 **Electrical reference:** the manual specifies continuity to ground for pins 1 and 2, approximately **3 V between TX+ and TX−** under its ACC test condition, and **10–16 V** for ILL+ and ACC under the relevant test conditions. The 3 V test reading is not a specification of the waveform's peak logic voltage; confirm the actual NEC2 signal levels and timing on the bench before connecting an MCU.
 
