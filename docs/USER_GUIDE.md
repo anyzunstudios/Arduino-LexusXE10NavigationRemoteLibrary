@@ -43,6 +43,12 @@ This is a receive-only library. It does not transmit vehicle-bus frames or repla
 ### Wired remote (six positions, R15)
 ![R15 connector reference](R15_Satnav_Controller.png)
 
+| R15 — controller-side mating face (6 pins, two rows of three) | R15 — connected wiring harness (wire-entry side) |
+|---|---|
+| <img src="R15_Wired_Connector_Mating_Face.jpg" alt="Six-pin R15 socket on the wired navigation controller" width="300"> | <img src="R15_Wired_Connector_Connected_Harness.jpg" alt="R15 wiring harness plugged into the wired navigation controller" width="300"> |
+
+Use the connector reference and pin numbers below to identify terminals. The two photographs show opposite sides of the connection; do not infer terminal numbering from wire colours alone.
+
 | Pin | OEM colour | Function |
 |---|---|---|
 | 1 | Orange, shielded | RE / TX digital data |
@@ -54,7 +60,9 @@ This is a receive-only library. It does not transmit vehicle-bus frames or repla
 
 ### IR remote docking base (five positions, D45)
 
-![IR docking base connector](IR_D45_Docking_Base_Connector.jpg)
+| D45 — docking base socket (5 pins, single row) | D45 — connected aftermarket pigtail (wire-entry side) |
+|---|---|
+| <img src="IR_D45_Docking_Base_Mating_Face.jpg" alt="Five-pin D45 socket on the IR docking base" width="300"> | <img src="IR_D45_Docking_Base_Connector.jpg" alt="D45 docking base with aftermarket pigtail connected" width="300"> |
 
 Toyota 86825-53010 / CY-HS4851A. The base is powered by 12 V; the data line is NEC2, approximately 5 V idle preliminary. When the remote is docked, the downward IR emitter communicates with the base and the backlighting works. When removed, it uses the forward emitter and the original screen's upper-right IR receiver (viewed facing the screen).
 
@@ -66,7 +74,7 @@ Toyota 86825-53010 / CY-HS4851A. The base is powered by 12 V; the data line is N
 | 4 | Green | Green | ILL+ 12 V |
 | 5 | Red | Grey | ACC switched 12 V |
 
-The photo is viewed from the wire-entry side (latch up): left to right 5–1; mating face latch up: 1–5. Verify continuity with power removed. Aftermarket colours are not an electrical guarantee. The pictured short bench harness omits pin 2; whether signal return is needed in another installation must be checked. Do not blindly bridge TX− to GND.
+The connected-pigtail photo is viewed from the wire-entry side (latch up): left to right 5–1; mating face latch up: 1–5. Verify continuity with power removed. Aftermarket colours are not an electrical guarantee. The pictured short bench harness omits pin 2; whether signal return is needed in another installation must be checked. Do not blindly bridge TX− to GND.
 
 Service reference: *Toyota Altezza 1998–2005: service and repair manual*, Legion-Avtodata (Moscow, 2006), [printed pages 273–274](https://altezza-book.ru/Altezza.pdf#page=272), [printed pages 298–299](https://altezza-book.ru/Altezza.pdf#page=297). The [README](https://github.com/anyzunstudios/Arduino-LexusXE10NavigationRemoteLibrary#service-manual-diagrams-and-terminal-checks-english) displays all four English wiring diagrams and terminal checks. The manual's 3 V test between TX+ and TX− is not proof of the waveform's peak voltage.
 

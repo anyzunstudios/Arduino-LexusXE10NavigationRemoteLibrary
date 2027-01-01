@@ -185,6 +185,12 @@ The measured NEC2 repeats arrive about every 108 ms. A short physical press can 
 
 ![R15 connector reference](docs/R15_Satnav_Controller.png)
 
+| R15 — controller-side mating face (6 pins, two rows of three) | R15 — connected wiring harness (wire-entry side) |
+|---|---|
+| <img src="docs/R15_Wired_Connector_Mating_Face.jpg" alt="Six-pin R15 socket on the wired navigation controller" width="300"> | <img src="docs/R15_Wired_Connector_Connected_Harness.jpg" alt="R15 wiring harness plugged into the wired navigation controller" width="300"> |
+
+Use the connector reference and pin numbers below to identify terminals. The two photographs show opposite sides of the connection; do not infer terminal numbering from wire colours alone.
+
 | Pin | OEM wire colour | Signal | Connection / function |
 |---:|---|---|---|
 | 1 | Orange (shielded) | RE / TX DATA | ~5 V logic, NEC2 output; condition for 3.3 V GPIO |
@@ -238,9 +244,11 @@ IR DISP sends `80 44 CD 32` (raw `0x32CD4480`): nine valid captured frames, incl
 
 ### D45 connector — infrared docking base (Toyota 86825-53010)
 
-![IR docking base connector, rear wire-entry view](docs/IR_D45_Docking_Base_Connector.jpg)
+| D45 — docking base socket (5 pins, single row) | D45 — connected aftermarket pigtail (wire-entry side) |
+|---|---|
+| <img src="docs/IR_D45_Docking_Base_Mating_Face.jpg" alt="Five-pin D45 socket on the IR docking base" width="300"> | <img src="docs/IR_D45_Docking_Base_Connector.jpg" alt="D45 docking base with aftermarket pigtail connected" width="300"> |
 
-The photograph shows the Toyota Altezza IR receiver/docking base (Toyota **86825-53010**, reference **CY-HS4851A**) with an aftermarket replacement pigtail. The five-position connector matches the D45/W connector documented for the early Altezza navigation system. The pin assignments below are taken from the wiring/service reference; the replacement pigtail colours are specific to the pictured harness and may differ on other assemblies.
+The connected-pigtail photograph shows the Toyota Altezza IR receiver/docking base (Toyota **86825-53010**, reference **CY-HS4851A**) with an aftermarket replacement pigtail. The five-position connector matches the D45/W connector documented for the early Altezza navigation system. The pin assignments below are taken from the wiring/service reference; the replacement pigtail colours are specific to the pictured harness and may differ on other assemblies.
 
 | Pin | Replacement wire colour (pictured) | OEM wire colour | Function |
 |---:|---|---|---|
@@ -250,7 +258,7 @@ The photograph shows the Toyota Altezza IR receiver/docking base (Toyota **86825
 | 4 | Green | Green | ILL+ — +12 V illumination supply |
 | 5 | Red | Grey | ACC — switched +12 V supply |
 
-**Orientation:** the photograph is taken from the wire-entry side of the plugged-in pigtail, with the latch above the terminals. From left to right the positions are `5 4 3 2 1` (red, green, white, empty, black). Viewed from the mating face of the unplugged pigtail with the latch above, the order is `1 2 3 4 5`. Verify pin 1 by continuity to the base ground with power disconnected; do not rely on aftermarket wire colours alone.
+**Orientation:** the connected-pigtail photograph is taken from the wire-entry side of the plugged-in pigtail, with the latch above the terminals. From left to right the positions are `5 4 3 2 1` (red, green, white, empty, black). Viewed from the mating face of the unplugged pigtail with the latch above, the order is `1 2 3 4 5`. Verify pin 1 by continuity to the base ground with power disconnected; do not rely on aftermarket wire colours alone.
 
 For a short local connection to an RP2040/RP2350 or other MCU, the pictured harness leaves TX− disconnected and uses the common GND reference. Keep DATA and GND close together and verify the actual signal voltage. Use the level adaptation described below (D45 pin 3, not R15 pin 1) and a current-limited 12 V supply on ACC. Never connect ILL+ or ACC to a GPIO. For permanent automotive installation, use suitable transient protection and signal conditioning.
 
