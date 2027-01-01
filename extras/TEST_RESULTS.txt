@@ -3,3 +3,4 @@ PASS: all 18 mapped buttons and 4 unknown/invalid cases
 PASS: measured MENU, NEC2 full repeat, NEC short repeat, orphan repeat, invalid command complement
 PASS: public library API, external interrupt input, Lexus filtering, overflow/recovery, inverted input, end()
 PASS: re-tested all four host tests after renaming the public header; legacy AEandD_NEC2.h API test also passes.
+PASS: re-tested all five host test executions after updating the startup banners (including legacy-header compatibility).

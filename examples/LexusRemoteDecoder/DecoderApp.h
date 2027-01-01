@@ -43,9 +43,9 @@ static void report(const nec::Frame& f) {
 }
 static void printHelp() {
 #if LEXUS_REMOTE_MODE
-  Serial.print(F("# AE&D Lexus Remote Decoder"));
+  Serial.print(F("# Arduino Lexus XE10 Navigation Remote Library | Lexus buttons"));
 #else
-  Serial.print(F("# AE&D NEC/NEC2 Decoder"));
+  Serial.print(F("# Arduino Lexus XE10 Navigation Remote Library | Generic NEC/NEC2"));
 #endif
   Serial.print(F(" v0.2.0-alpha | GPIO/D"));
   Serial.print(NEC_INPUT_PIN);

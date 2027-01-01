@@ -154,6 +154,7 @@ R15 pin 6 (GND) ───────────────────┴─�
 Example serial output (illustrative values based on the real MENU capture):
 
 ```text
+# Arduino Lexus XE10 Navigation Remote Library | Lexus buttons v0.2.0-alpha | GPIO/D4 | live | 115200 baud | ?=help
 #1 t=100000 delta=0 NEC_FULL addr=0x4480 cmd=0xCE inv=0x31 raw=0x31CE4480 check=OK EXTENDED button=MENU
 #2 t=207645 delta=107645 NEC2_FULL_REPEAT addr=0x4480 cmd=0xCE inv=0x31 raw=0x31CE4480 check=OK EXTENDED button=MENU
 ```
@@ -217,11 +218,11 @@ Holding MAP for ~9.26 s produced 87 identical `CF` frames; **no separate VOICE c
 ## Build and verification
 
 - Original wired-controller captures and all 18 physical button labels verified on Pico 2 using the preceding decoder; v0.2.0-alpha retains that decoding logic.
-- 18 successful original v0.2.0-alpha example builds across nine targets: UNO, Nano, Mega 2560, Pico, Pico 2, RP2040 Zero, ESP32, ESP32-C3 and ESP32-S3. Following the project/header rename, both examples were rebuilt successfully on all six available AVR and RP2040/RP2350 targets (12/12); ESP32-family rebuilds remain pending because that core was not installed in the active build environment.
+- 18/18 successful fresh example builds after the project/header rename and serial-banner update, across nine targets: UNO, Nano, Mega 2560, Pico, Pico 2, RP2040 Zero, ESP32, ESP32-C3 and ESP32-S3.
 - Four host-side software tests cover captured timing, all known mappings, invalid frames, classic/NEC2 repeats, rollover and the Arduino API/overflow. All four passed after the rename, plus a fifth run using the legacy header.
 - Physical testing of this portable release on AVR and ESP32, plus complete electrical verification of the documented IR docking base pinout and full IR button-map compatibility, remain pending.
 
-See [build results](extras/BUILD_RESULTS.txt), [test results](extras/TEST_RESULTS.txt), [changelog](CHANGELOG.md) and [tests](extras/tests). Precompiled binaries from the original v0.2.0-alpha builds (before the project/header rename, with the same decoder logic and serial protocol) for the corresponding targets are under [extras/compiled](extras/compiled/). For Pico, use the UF2 for your exact board; for AVR and ESP32, uploading the example through Arduino IDE is recommended.
+See [build results](extras/BUILD_RESULTS.txt), [test results](extras/TEST_RESULTS.txt), [changelog](CHANGELOG.md) and [tests](extras/tests). Precompiled binaries rebuilt with the new project name in the startup banner for all nine targets are under [extras/compiled](extras/compiled/). For Pico, use the UF2 for your exact board; for AVR and ESP32, uploading the example through Arduino IDE is recommended.
 
 Example command:
 
