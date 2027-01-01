@@ -1,6 +1,6 @@
 #pragma once
 #include <Arduino.h>
-#include <AEandD_NEC2.h>
+#include <LexusXE10NavigationRemote.h>
 
 #ifndef NEC_INPUT_PIN
 #define NEC_INPUT_PIN nec::DEFAULT_PIN

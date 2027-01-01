@@ -1,6 +1,7 @@
 # Changelog
 
 ## v0.2.0-alpha
+- Project and Arduino library renamed to **Arduino Lexus XE10 Navigation Remote Library**; public header `LexusXE10NavigationRemote.h`, with `AEandD_NEC2.h` retained for backward compatibility. Decoder API and behaviour unchanged.
 - Arduino ZIP-installable library; generic and Lexus example sketches.
 - Public begin/read/readLexus/buttonName/isRepeat/takeDropped/end API.
 - Portable CHANGE-interrupt capture for Arduino AVR, ESP32 and RP2040/RP2350.

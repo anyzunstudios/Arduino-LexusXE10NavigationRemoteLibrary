@@ -1,4 +1,8 @@
+#if defined(LEXUS_XE10_TEST_LEGACY_HEADER)
 #include "../../src/AEandD_NEC2.h"
+#else
+#include "../../src/LexusXE10NavigationRemote.h"
+#endif
 #include <cassert>
 #include <cstring>
 #include <cstdio>

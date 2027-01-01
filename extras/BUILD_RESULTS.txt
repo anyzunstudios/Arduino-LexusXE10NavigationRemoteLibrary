@@ -88,3 +88,19 @@ Global variables use 24512 bytes (7%) of dynamic memory, leaving 303168 bytes fo
 esp32s3 LexusRemoteDecoder
 Sketch uses 303258 bytes (23%) of program storage space. Maximum is 1310720 bytes.
 Global variables use 24512 bytes (7%) of dynamic memory, leaving 303168 bytes for local variables. Maximum is 327680 bytes.
+
+Revalidation after project/public-header rename (2027-01-01)
+Arduino AVR Boards 1.8.8; Arduino-Pico 6.3.2
+PASS uno NEC2Decoder
+PASS uno LexusRemoteDecoder
+PASS nano NEC2Decoder
+PASS nano LexusRemoteDecoder
+PASS mega2560 NEC2Decoder
+PASS mega2560 LexusRemoteDecoder
+PASS pico NEC2Decoder
+PASS pico LexusRemoteDecoder
+PASS pico2 NEC2Decoder
+PASS pico2 LexusRemoteDecoder
+PASS rp2040_zero NEC2Decoder
+PASS rp2040_zero LexusRemoteDecoder
+12/12 fresh builds on installed cores. ESP32/C3/S3 were not recompiled in this pass because the ESP32 core was not installed in the active Arduino CLI environment. The original verified binaries and build results above remain available; decoder behaviour and serial output are unchanged.

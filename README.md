@@ -4,7 +4,17 @@
 
 A passive, portable decoder for NEC and NEC2 digital remote-control signals, including the OEM wired navigation controller for the Lexus IS200 / IS300 and Toyota Altezza (XE10 family, approximately 1998–2005). Developed by **AE&D — Anyzun Electronics & Development**.
 
-> **Protocol correction:** the previous release interpreted the wired controller as a 2400-baud UART. Direct waveform captures on the tested XE10 controller establish that its signal is extended **NEC2**, not UART. The historical implementation, including its original README and examples, is preserved without modification in [OLD-Version](https://github.com/anyzunstudios/Arduino-LexusNavController/tree/OLD-Version).
+> **Protocol correction:** the previous release interpreted the wired controller as a 2400-baud UART. Direct waveform captures on the tested XE10 controller establish that its signal is extended **NEC2**, not UART. The historical implementation, including its original README and examples, is preserved without modification in [OLD-Version](https://github.com/anyzunstudios/Arduino-LexusXE10NavigationRemoteLibrary/tree/OLD-Version).
+
+## Compatibility at a glance
+
+| Controller / platform | Status |
+|---|---|
+| OEM wired Lexus XE10 navigation controller (R15) | **Verified on Pico 2** — 18 buttons, extended NEC2 |
+| OEM wireless IR remote and docking base (D45) | **Experimental** — electrical levels and complete button map still to be verified |
+| AVR / ESP32 / RP2040 / RP2350 | Examples compiled across nine targets; physical AVR/ESP32 testing pending |
+
+[Quick start](#installation-and-first-test) · [Wired pinout (R15)](#r15-connector--wired-navigation-controller) · [IR docking base (D45)](#d45-connector--infrared-docking-base-toyota-86825-53010) · [API](#api-example) · [Button map](#button-map-verified-wired-controller)
 
 ## Features
 
@@ -37,7 +47,7 @@ Example: MENU transmits `80 44 CE 31` in wire order, represented as `0x31CE4480`
 The Lexus IS200/IS300/Toyota Altezza infrared navigation remote is also a promising candidate for this library. Preliminary bench observations on the IR version establish the following:
 
 - The docking base is powered by **12 V**, just like the fixed (wired) navigation controller.
-- The base outputs a **5 V digital NEC2 signal**.
+- The base outputs a digital NEC2 signal; approximately **5 V at idle** is a preliminary observation. The actual high/low levels during transmission remain to be verified with an oscilloscope.
 - Command reception through the base works only when the remote is seated in its docking cradle. The remote's backlighting also operates only while it is docked.
 - When the remote is removed from its cradle, a separate IR receiver located at the upper-right corner of the original navigation screen (as viewed when facing the screen) receives its commands.
 - The remote has two IR emitters: one pointing forwards towards the screen, and another pointing downwards towards the docking base.
@@ -54,7 +64,7 @@ The photograph shows the Toyota Altezza IR receiver/docking base (Toyota **86825
 |---:|---|---|---|
 | 1 | Black | Brown | GND — common ground / supply negative |
 | 2 | Not populated | Not specified (signal return/shield) | TX− / signal ground — unused on the pictured short bench harness |
-| 3 | White | Orange | TX+ — approximately 5 V digital NEC2 data output |
+| 3 | White | Orange | TX+ — NEC2 data output (approximately 5 V at idle, preliminary) |
 | 4 | Green | Green | ILL+ — +12 V illumination supply |
 | 5 | Red | Grey | ACC — switched +12 V supply |
 
@@ -66,6 +76,9 @@ Reference: *Toyota Altezza 1998–2005: service and repair manual*, Legion-Avtod
 
 
 #### Service manual diagrams and terminal checks (English)
+
+<details>
+<summary>Show the four wiring and terminal-test reference images</summary>
 
 The following extracts are English translations of the reference manual identified above. The original connector numbers, signal names, wiring and test values are retained. The second wiring diagram was already labelled in English.
 
@@ -84,6 +97,8 @@ The following extracts are English translations of the reference manual identifi
 **Connector A — terminal checks, pins 4–5**
 
 ![Connector A terminal tests for ILL+ and ACC (English translation)](docs/IR_D45_Terminal_Test_Pins_4-5_EN.png)
+
+</details>
 
 **Electrical reference:** the manual specifies continuity to ground for pins 1 and 2, approximately **3 V between TX+ and TX−** under its ACC test condition, and **10–16 V** for ILL+ and ACC under the relevant test conditions. The 3 V test reading is not a specification of the waveform's peak logic voltage; confirm the actual NEC2 signal levels and timing on the bench before connecting an MCU.
 
@@ -131,9 +146,9 @@ R15 pin 6 (GND) ───────────────────┴─�
 
 ## Installation and first test
 
-1. Download the [main ZIP](https://github.com/anyzunstudios/Arduino-LexusNavController/archive/refs/heads/main.zip) or clone this repository. In Arduino IDE, choose **Sketch → Include Library → Add .ZIP Library**, or place the repository directory (containing `library.properties` and `src/`) under your Arduino `libraries` directory.
+1. Download the [main ZIP](https://github.com/anyzunstudios/Arduino-LexusXE10NavigationRemoteLibrary/archive/refs/heads/main.zip) or clone this repository. In Arduino IDE, choose **Sketch → Include Library → Add .ZIP Library**, or place the repository directory (containing `library.properties` and `src/`) under your Arduino `libraries` directory.
 2. Install/select the appropriate board core: Arduino AVR Boards, Espressif ESP32, or Earle Philhower's Arduino-Pico core (for RP2040/RP2350). For ESP32-C3/S3 with native USB, enable USB CDC On Boot if required by the board.
-3. Open **File → Examples → AEandD NEC2 Decoder → LexusRemoteDecoder** (or `NEC2Decoder` for any NEC/NEC2 source).
+3. Open **File → Examples → Arduino Lexus XE10 Navigation Remote Library → LexusRemoteDecoder** (or `NEC2Decoder` for any NEC/NEC2 source).
 4. Select the correct board and port, compile, upload, open Serial Monitor at **115200 baud** (debug link only, not the controller protocol). Press a button. No arm command required; `?` prints the version/configuration.
 
 Example serial output (illustrative values based on the real MENU capture):
@@ -145,8 +160,10 @@ Example serial output (illustrative values based on the real MENU capture):
 
 ## API example
 
+The canonical public header is `LexusXE10NavigationRemote.h`. Existing sketches using `#include <AEandD_NEC2.h>` remain supported through a compatibility header; the `nec::` API and button codes are unchanged.
+
 ```cpp
-#include <AEandD_NEC2.h>
+#include <LexusXE10NavigationRemote.h>
 
 void setup() {
   Serial.begin(115200);
@@ -200,11 +217,11 @@ Holding MAP for ~9.26 s produced 87 identical `CF` frames; **no separate VOICE c
 ## Build and verification
 
 - Original wired-controller captures and all 18 physical button labels verified on Pico 2 using the preceding decoder; v0.2.0-alpha retains that decoding logic.
-- 18 successful example builds across nine targets: UNO, Nano, Mega 2560, Pico, Pico 2, RP2040 Zero, ESP32, ESP32-C3 and ESP32-S3.
-- Four host-side software tests cover captured timing, all known mappings, invalid frames, classic/NEC2 repeats, rollover and the Arduino API/overflow.
+- 18 successful original v0.2.0-alpha example builds across nine targets: UNO, Nano, Mega 2560, Pico, Pico 2, RP2040 Zero, ESP32, ESP32-C3 and ESP32-S3. Following the project/header rename, both examples were rebuilt successfully on all six available AVR and RP2040/RP2350 targets (12/12); ESP32-family rebuilds remain pending because that core was not installed in the active build environment.
+- Four host-side software tests cover captured timing, all known mappings, invalid frames, classic/NEC2 repeats, rollover and the Arduino API/overflow. All four passed after the rename, plus a fifth run using the legacy header.
 - Physical testing of this portable release on AVR and ESP32, plus complete electrical verification of the documented IR docking base pinout and full IR button-map compatibility, remain pending.
 
-See [build results](extras/BUILD_RESULTS.txt), [test results](extras/TEST_RESULTS.txt), [changelog](CHANGELOG.md) and [tests](extras/tests). Precompiled binaries for the corresponding targets are under [extras/compiled](extras/compiled/). For Pico, use the UF2 for your exact board; for AVR and ESP32, uploading the example through Arduino IDE is recommended.
+See [build results](extras/BUILD_RESULTS.txt), [test results](extras/TEST_RESULTS.txt), [changelog](CHANGELOG.md) and [tests](extras/tests). Precompiled binaries from the original v0.2.0-alpha builds (before the project/header rename, with the same decoder logic and serial protocol) for the corresponding targets are under [extras/compiled](extras/compiled/). For Pico, use the UF2 for your exact board; for AVR and ESP32, uploading the example through Arduino IDE is recommended.
 
 Example command:
 
@@ -220,9 +237,13 @@ for f in extras/tests/test_all_frames.cpp extras/tests/test_buttons.cpp extras/t
 done
 c++ -std=c++11 -Wall -Wextra -Werror -DARDUINO_ARCH_AVR \
   -Iextras/tests/arduino_stub -Isrc extras/tests/test_library_api.cpp \
-  src/AEandD_NEC2.cpp -o /tmp/aend-api && /tmp/aend-api
+  src/LexusXE10NavigationRemote.cpp -o /tmp/aend-api && /tmp/aend-api
+# Verify existing sketches using the legacy public header:
+c++ -std=c++11 -Wall -Wextra -Werror -DARDUINO_ARCH_AVR \
+  -DLEXUS_XE10_TEST_LEGACY_HEADER -Iextras/tests/arduino_stub -Isrc \
+  extras/tests/test_library_api.cpp src/LexusXE10NavigationRemote.cpp -o /tmp/aend-api-legacy && /tmp/aend-api-legacy
 ```
 
 ## About AE&D
 
-[Anyzun Electronics & Development](https://www.aend-tech.com) — independent automotive electronics and protocol research. This project is not affiliated with Toyota or Lexus. The original controller can be reused in custom projects without relying on the obsolete navigation system. The previous UART implementation is retained in the [OLD-Version](https://github.com/anyzunstudios/Arduino-LexusNavController/tree/OLD-Version) branch for historical reference.
+[Anyzun Electronics & Development](https://www.aend-tech.com) — independent automotive electronics and protocol research. This project is not affiliated with Toyota or Lexus. The original controller can be reused in custom projects without relying on the obsolete navigation system. The previous UART implementation is retained in the [OLD-Version](https://github.com/anyzunstudios/Arduino-LexusXE10NavigationRemoteLibrary/tree/OLD-Version) branch for historical reference.
