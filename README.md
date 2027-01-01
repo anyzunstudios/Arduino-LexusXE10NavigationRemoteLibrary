@@ -1,4 +1,4 @@
-# Arduino SatNav Controller Decoder Library
+# Arduino Lexus XE10 Navigation Remote Library
 
 **v0.2.0-alpha · Arduino · AVR / ESP32 / Raspberry Pi Pico (RP2040 & RP2350)**
 
