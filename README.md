@@ -65,6 +65,30 @@ For a short local connection to an RP2040/RP2350 or other MCU, the pictured harn
 Reference: *Toyota Altezza 1998–2005: service and repair manual*, Legion-Avtodata (Moscow, 2006), [printed pages 273–274](https://altezza-book.ru/Altezza.pdf#page=272), [D45/W connector and early navigation wiring, printed pages 298–299](https://altezza-book.ru/Altezza.pdf#page=297). The pinout is manual-derived and the connector/pigtail matches the pictured unit; verify electrical operation on your own hardware before applying power. Full IR button-map compatibility remains experimental.
 
 
+#### Service manual diagrams and terminal checks (English)
+
+The following extracts are English translations of the reference manual identified above. The original connector numbers, signal names, wiring and test values are retained. The second wiring diagram was already labelled in English.
+
+**Navigation system wiring — IR receiver and connection to the display**
+
+![Navigation system wiring and IR receiver (English translation)](docs/IR_D45_Navigation_Wiring_EN.png)
+
+**Docking base — connection to the navigation display**
+
+![Docking base and navigation display wiring](docs/IR_D45_Docking_Base_Wiring.png)
+
+**Connector A — terminal checks, pins 1–3**
+
+![Connector A terminal tests for GND, TX− and TX+ (English translation)](docs/IR_D45_Terminal_Test_Pins_1-3_EN.png)
+
+**Connector A — terminal checks, pins 4–5**
+
+![Connector A terminal tests for ILL+ and ACC (English translation)](docs/IR_D45_Terminal_Test_Pins_4-5_EN.png)
+
+**Electrical reference:** the manual specifies continuity to ground for pins 1 and 2, approximately **3 V between TX+ and TX−** under its ACC test condition, and **10–16 V** for ILL+ and ACC under the relevant test conditions. The 3 V test reading is not a specification of the waveform's peak logic voltage; confirm the actual NEC2 signal levels and timing on the bench before connecting an MCU.
+
+
+
 ## R15 connector — wired navigation controller
 
 ![R15 connector reference](docs/R15_Satnav_Controller.png)
