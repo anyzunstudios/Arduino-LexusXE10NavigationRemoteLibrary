@@ -51,15 +51,19 @@ int main() {
   assert(!w.setTiming(500,400,180) && !w.setTiming(0,400,0));
   assert(w.setTiming(0,400,180));
   assert(&w.MAP==&w.POS && &ir.Display==&ir.DISP && &w.DEST==&w.DESTINATION);
+  assert(&w.TV==&w.OFF && &w.CURRENT_POSITION==&w.MAP && &w.CONFIRM==&w.ENTER);
+  assert(&w.RETURN==&w.BACK && &w.INFORMATION==&w.INFO && &w.SCREEN==&w.DISP && &w.PICTURE_QUALITY_OFF==&w.DISP);
   uint32_t start=100000;
   // Simultaneous frames with the same code must map differently.
   frame(2,start,word(0xD0));frame(3,start+2000,word(0xD0));run(w,ir,start);
   assert(w.PLUS.Pressed && ir.MINUS.Pressed && !w.MINUS.Pressed && !ir.PLUS.Pressed);
   assert(w.AnyPressed && ir.AnyPressed && !w.AnyHeld && !ir.AnyHeld);
+  assert(w.DETAIL.Pressed && ir.DETAIL.Pressed && !w.WIDE.Pressed && !ir.WIDE.Pressed);
+  assert(ir.DETAIL.JustPressed && ir.DETAIL.PressedMs==ir.MINUS.PressedMs);
   assert(w.RemoteRawID==0x4480 && w.RemoteCommandRaw==0xD0 && w.RemoteDataRaw==word(0xD0));
   assert(!strcmp(w.LastButtonName,"PLUS") && !strcmp(ir.LastButtonName,"MINUS"));
   assert(ir.AnyJustPressed && ir.MINUS.JustPressed && ir.RawAvailable);
-  ir.update(); assert(!ir.AnyJustPressed && !ir.RawAvailable && ir.MINUS.Pressed);
+  ir.update(); assert(!ir.AnyJustPressed && !ir.RawAvailable && ir.MINUS.Pressed && !ir.DETAIL.JustPressed);
   // Three repeats are still short with the 400ms default.
   for (uint32_t i=1;i<=3;++i) {
     frame(2,start+i*108000,word(0xD0));
@@ -71,14 +75,15 @@ int main() {
   now=start+410000; w.update(); ir.update(); assert(!w.AnyHeld && !ir.AnyHeld);
   frame(2,start+432000,word(0xD0));run(w,ir,start+432000);
   assert(w.PLUS.Held && w.AnyJustHeld && w.PLUS.JustHeld && w.PLUS.PressedMs==432);
+  assert(w.DETAIL.Held && w.DETAIL.JustHeld && w.DETAIL.PressedMs==432);
   assert(!ir.AnyHeld && ir.MINUS.Pressed);
   w.update(); assert(w.AnyHeld && !w.AnyJustHeld);
   // Different direction ends the original press, while the other input releases independently.
   frame(2,start+540000,word(0xC4));run(w,ir,start+540000);
   assert(w.UP_RIGHT.Pressed && w.PLUS.Pressed==false && w.PLUS.PressedMs==0);
-  assert(w.UP_RIGHT.JustPressed && w.PLUS.JustReleased);
+  assert(w.UP_RIGHT.JustPressed && w.PLUS.JustReleased && w.DETAIL.JustReleased && !w.DETAIL.Pressed);
   assert(w.Joystick.X==1 && w.Joystick.Y==1);
-  assert(!ir.AnyPressed && !ir.AnyHeld);
+  assert(!ir.AnyPressed && !ir.AnyHeld && !ir.DETAIL.Pressed);
   now+=180001;w.update();ir.update();
   assert(w.UP_RIGHT.JustReleased && w.AnyJustReleased && !w.AnyPressed);
   assert(w.Joystick.X==0 && w.Joystick.Y==0 && !strcmp(w.LastButtonName,"UP_RIGHT"));
@@ -100,6 +105,15 @@ int main() {
     assert(!ir.AnyPressed && !ir.AnyJustPressed && ir.RawAvailable);
     assert(ir.RemoteRawID==0x4480 && ir.RemoteCommandRaw==cmd);
   }
+  // JP WIDE corresponds to wired MINUS and IR PLUS; TV is wired OFF only.
+  start=now+100000; frame(2,start,word(0xD1));frame(3,start,word(0xD1));run(w,ir,start);
+  assert(w.WIDE.Pressed && ir.WIDE.Pressed && !w.DETAIL.Pressed && !ir.DETAIL.Pressed);
+  frame(2,start+108000,word(0x89));run(w,ir,start+108000);
+  assert(w.TV.Pressed && w.OFF.Pressed && w.TV.JustPressed && !ir.TV.Pressed);
+  frame(3,start+176000,word(0x89));run(w,ir,start+176000);
+  assert(w.TV.Pressed && !ir.TV.Pressed && !ir.AnyJustPressed);
+  now+=181000;w.update();ir.update();
+  assert(w.TV.JustReleased && !w.TV.Pressed && !ir.AnyPressed);
   // Invalid complement cannot extend a mapped press or replace raw data.
   start=now+100000;frame(2,start,word(0xCE));run(w,ir,start);
   assert(w.MENU.Pressed);
@@ -131,5 +145,5 @@ int main() {
   frame(2,start+108000,word(0xCD),true);run(w,ir,start+108000);
   assert(w.DISP.PressedMs==108 && !w.DISP.Held);
   now+=181000;w.update();assert(w.DISP.JustReleased);
-  std::puts("PASS: dual interleaved inputs, physical profiles, timing, aliases, axes, one-update events, raw data, foreign filtering, overflow, slots, inversion and rollover");
+  std::puts("PASS: dual interleaved inputs, physical profiles, timing, Japanese aliases, axes, one-update events, raw data, foreign filtering, overflow, slots, inversion and rollover");
 }

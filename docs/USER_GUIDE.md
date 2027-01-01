@@ -1,6 +1,6 @@
 # Arduino Lexus XE10 Navigation Remote Library — User Manual
 
-**Version 0.3.1-alpha | AE&D — Anyzun Electronics & Development**
+**Version 0.3.2-alpha | AE&D — Anyzun Electronics & Development**
 
 [GitHub Wiki](https://github.com/anyzunstudios/Arduino-LexusXE10NavigationRemoteLibrary/wiki) · [Repository](https://github.com/anyzunstudios/Arduino-LexusXE10NavigationRemoteLibrary)
 
@@ -37,7 +37,7 @@ This is a receive-only library. It does not transmit vehicle-bus frames or repla
 | **Wired (R15)** | <img src="remotes/Wired_EU_US.jpg" alt="Wired EU/US navigation controller" width="240"> | <img src="remotes/Wired_JP.jpg" alt="Wired Japanese navigation controller" width="240"> |
 | **Wireless IR (D45)** | <img src="remotes/IR_EU_US.jpg" alt="Wireless IR EU/US navigation remote" width="240"> | <img src="remotes/IR_JP.jpg" alt="Wireless IR Japanese navigation remote" width="240"> |
 
-**Photo notes:** The photographed EU/US wired controller has a 3D-printed joystick repair; the original `ENT` (ENTER) marking is therefore not visible. The centre button retains its ENTER function. The Japanese wired controller has a button marked TV in the position labelled OFF on the EU/US unit; its exact raw command has not yet been individually confirmed, so do not assume interchangeability. The Japanese IR handset uses Japanese labels for MENU, zoom, ENTER, POS and DISP. The photographs illustrate physical variants, not a guarantee of compatibility with every market/model-year combination.
+**Photo notes:** The photographed EU/US wired controller has a 3D-printed joystick repair; the original `ENT` (ENTER) marking is therefore not visible. The centre button retains its ENTER function. The Japanese wired controller has a button marked TV in the position labelled OFF on the EU/US unit; bench testing confirmed it transmits the same `0x89` command. The new `Remote.TV` alias is equivalent to `Remote.OFF`. The Japanese IR handset uses Japanese labels for MENU, zoom, ENTER, POS and DISP. The photographs illustrate physical variants, not a guarantee of compatibility with every market/model-year combination.
 
 
 ### Wired remote (six positions, R15)
@@ -110,7 +110,7 @@ Use pins with external interrupt capability. Pico ground can be physical pin 8 o
 6. Select Tools → Board and Port, then click Upload.
 7. Open Serial Monitor at 115200 baud. Press buttons; the example prints one name per press, with the correct physical profile. ESP32-C3/S3 native USB may require USB CDC On Boot depending on the board.
 
-For supported Pico boards, the [precompiled UF2 files](https://github.com/anyzunstudios/Arduino-LexusXE10NavigationRemoteLibrary/tree/main/extras/compiled-v0.3.1-alpha) let you skip compilation: hold BOOTSEL while connecting USB; release BOOTSEL and copy the matching UF2 to the boot drive. Reconnect or open the serial port that appears. Never flash the wrong board's file.
+For supported Pico boards, the [precompiled UF2 files](https://github.com/anyzunstudios/Arduino-LexusXE10NavigationRemoteLibrary/tree/main/extras/compiled-v0.3.2-alpha) let you skip compilation: hold BOOTSEL while connecting USB; release BOOTSEL and copy the matching UF2 to the boot drive. Reconnect or open the serial port that appears. Never flash the wrong board's file.
 
 ### Minimal custom sketch
 ```cpp
@@ -230,6 +230,7 @@ Open them from Arduino IDE or browse the [examples directory](https://github.com
 - **JoystickAxes:** direction values and centre button.
 - **ControlLED:** basic output.
 - **RawData:** professional inspection of address, command and full frame.
+- **JapaneseAliases:** Japanese-labelled TV, current position, detail and wide-area states.
 - **AllFunctions:** complete easy API demonstration, including raw data, aliases, timing, start/stop.
 - **NEC2Decoder / LexusRemoteDecoder:** advanced original diagnostics, including invalid frames and all repeat types. Select the latter's profile by sending i or w in Serial Monitor.
 
@@ -247,6 +248,41 @@ if (Remote.RawAvailable) {
 Example: IR DISP `ID=0x4480 CMD=0xCD RAW=0x32CD4480`. The full raw word is in NEC wire-byte order represented as a little-endian 32-bit integer: `80 44 CD 32`. The snapshot reports the last valid NEC frame (including a valid unknown/foreign command); those frames do not change button states or reset their release timer. `RawAvailable` is reset on the next update. If several frames arrive before an update, the snapshot contains the last one. Use the original `nec::read(frame)` API for detailed frame-by-frame tracing and invalid-frame diagnostics; do not mix the two capture APIs in the same sketch.
 
 ## 8. Complete API reference
+
+### Japanese-market aliases
+
+Use the same `RemoteTypeWired` or `RemoteTypeIR` for Japanese units. No regional protocol selector is needed. The canonical `LastButtonName` / low-level diagnostic output stays compatible (e.g. wired TV reports `OFF`). The following aliases expose the same button states and one-update events without extra NEC commands:
+
+| API alias | Japanese marking / English meaning | Underlying wired state | Underlying IR state |
+|---|---|---|---|
+| `Remote.TV` | TV | OFF (89) | Inactive |
+| `Remote.CURRENT_POSITION` | 現在地 — current position | MAP (CF) | POS (CF) |
+| `Remote.CONFIRM` | 決定 — confirm | ENTER (C8) | ENTER (C8) |
+| `Remote.RETURN` | 戻る — return | BACK (CC) | Inactive |
+| `Remote.INFORMATION` | 情報 — information | INFO (94) | Inactive |
+| `Remote.SCREEN` | 画面 — screen | DISP (D2) | DISP (CD) |
+| `Remote.PICTURE_QUALITY_OFF` | 画質・消 — picture quality / off | DISP (D2) | DISP (CD) |
+| `Remote.DETAIL` | 詳細 — detail / zoom in | PLUS (D0) | MINUS (D0) |
+| `Remote.WIDE` | 広域 — wide area / zoom out | MINUS (D1) | PLUS (D1) |
+| `Remote.DEST` / `Remote.DESTINATION` | 目的地設定 — set destination | DEST (CB) | Inactive |
+
+`DETAIL` and `WIDE` are profile-aware read-only state snapshots refreshed on every `update()`; the other entries directly alias existing states. `CURRENT_POSITION` does not generate a separate voice action: the wired top button also bears the repeat-voice legend, but no distinct NEC command has been observed. The aliases only report button input, not automatically execute navigation, TV or picture functions.
+
+```cpp
+Remote.update();
+if (Remote.TV.JustPressed) {
+  // Japanese wired TV; same physical command as EU/US OFF.
+}
+if (Remote.DETAIL.Pressed) {
+  // Zoom in / detail, automatically mapped for the connected controller.
+}
+if (Remote.WIDE.JustPressed) {
+  // Wide-area view / zoom out.
+}
+```
+
+See [JapaneseAliases](https://github.com/anyzunstudios/Arduino-LexusXE10NavigationRemoteLibrary/tree/main/examples/JapaneseAliases) for a complete sketch.
+
 
 ### Objects and methods
 | API | Behaviour |
@@ -301,27 +337,27 @@ Multiple transitions can occur within one update: individual button event flags 
 
 Common extended NEC2 address `0x4480`; active-low idle-high signal; nominal measured 8.923 ms header mark, 4.463 ms space, 558 µs bit marks, about 558 µs zero space and 1674 µs one space. Command inverse byte must complement the command. Typical full-frame repeats occur at roughly 108 ms. See [button evidence](https://github.com/anyzunstudios/Arduino-LexusXE10NavigationRemoteLibrary/blob/main/extras/BUTTON_MAP.md).
 
-| Button name | Wired code | IR code |
-|---|---|---|
-| MENU | `0xCE` | `0xCE` |
-| UP | `0xC0` | `0xC0` |
-| DOWN | `0xC1` | `0xC1` |
-| RIGHT | `0xC2` | `0xC2` |
-| LEFT | `0xC3` | `0xC3` |
-| UP_RIGHT | `0xC4` | `0xC4` |
-| DOWN_RIGHT | `0xC5` | `0xC5` |
-| UP_LEFT | `0xC6` | `0xC6` |
-| DOWN_LEFT | `0xC7` | `0xC7` |
-| ENTER | `0xC8` | `0xC8` |
-| PLUS | `0xD0` | `0xD1` |
-| MINUS | `0xD1` | `0xD0` |
-| MAP (wired) / POS (IR) | `0xCF` | `0xCF` |
-| DISP | `0xD2` | `0xCD` |
-| DEST | `0xCB` | — |
-| BACK | `0xCC` | — |
-| OFF | `0x89` | — |
-| INFO | `0x94` | — |
+| Button name (EU/US) | Wired code | IR code | Wired JP label | IR JP label |
+|---|---|---|---|---|
+| MENU | `0xCE` | `0xCE` | メニュー | メニュー |
+| UP | `0xC0` | `0xC0` | ↑ | ↑ |
+| DOWN | `0xC1` | `0xC1` | ↓ | ↓ |
+| RIGHT | `0xC2` | `0xC2` | → | → |
+| LEFT | `0xC3` | `0xC3` | ← | ← |
+| UP_RIGHT | `0xC4` | `0xC4` | ↗ | ↗ |
+| DOWN_RIGHT | `0xC5` | `0xC5` | ↘ | ↘ |
+| UP_LEFT | `0xC6` | `0xC6` | ↖ | ↖ |
+| DOWN_LEFT | `0xC7` | `0xC7` | ↙ | ↙ |
+| ENTER | `0xC8` | `0xC8` | 決定 | 決定 |
+| PLUS | `0xD0` | `0xD1` | 詳細 | 広域 |
+| MINUS | `0xD1` | `0xD0` | 広域 | 詳細 |
+| MAP (wired) / POS (IR) | `0xCF` | `0xCF` | 現在地 / 再音声 | 現在地 |
+| DISP | `0xD2` | `0xCD` | 画質・消 | 画面 |
+| DEST | `0xCB` | — | 目的地設定 | — |
+| BACK | `0xCC` | — | 戻る | — |
+| OFF | `0x89` | — | TV | — |
+| INFO | `0x94` | — | 情報 | — |
 
-— = no physical button on that remote.
+— = no physical button on that remote. The arrows represent joystick directions (diagonals are combined positions, not separate printed labels). The Japanese units use the same commands as their EU/US equivalents; the printed legends are different. The maintainer verified this in a physical test on 2027-01-01. Note that the JP IR detail/wide legends correspond to the IR physical minus/plus positions, respectively, whereas the JP wired layout is the reverse.
 
 The wired remote has 18 physical controls. The IR handset has 14 confirmed controls: MENU, eight joystick directions, ENTER, PLUS, MINUS, POS, and DISP. DEST, BACK, OFF and INFO are not present on the IR handset. DISP is physically labelled DISP on both: D2 for wired and CD for IR. These wired-only button states will remain inactive in the IR profile. IR electrical levels must still be scoped. The manual and wiring references are in the [README](https://github.com/anyzunstudios/Arduino-LexusXE10NavigationRemoteLibrary). The old UART version is preserved on OLD-Version as historical reference. 

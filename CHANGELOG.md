@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.3.2-alpha
+- Bench confirmation: Japanese-market units transmit the same commands as their EU/US equivalents; only the physical labels differ. Wired TV=OFF (0x89).
+- Add Japanese-label English aliases: TV, CURRENT_POSITION, CONFIRM, RETURN, INFORMATION, SCREEN, PICTURE_QUALITY_OFF, DETAIL and WIDE. DETAIL/WIDE follow the physical profile's zoom controls; original PLUS/MINUS names and canonical serial output remain unchanged.
+- Add the JapaneseAliases example and side-by-side Japanese-label button table, with regional photos retained.
+
 ## v0.3.1-alpha
 - Confirm the IR remote's 14 physical controls: MENU, eight joystick directions, ENTER, PLUS, MINUS, POS and DISP. Restrict its map; DEST (previously printed DESTINATION), BACK, OFF, INFO and wired DISP opcode D2 are not IR inputs.
 - Keep the 18-button wired command map and all public object members unchanged; correct printed names from DISPLAY to DISP on both controllers and DESTINATION to DEST on wired; retain DESTINATION as a compatibility alias. Unknown IR frames remain available through raw diagnostics.

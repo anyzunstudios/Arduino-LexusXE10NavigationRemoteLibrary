@@ -64,6 +64,17 @@ public:
   LexusButton& DEST=DESTINATION; // Physical label; retain original member for compatibility.
   // Arduino cores reserve DISPLAY as a macro. Use DISP or Display instead.
   LexusButton& Display=DISP;
+  // English aliases of the Japanese handset markings. They do not add commands.
+  LexusButton& TV=OFF;
+  LexusButton& CURRENT_POSITION=MAP;
+  LexusButton& CONFIRM=ENTER;
+  LexusButton& RETURN=BACK;
+  LexusButton& INFORMATION=INFO;
+  LexusButton& SCREEN=DISP;
+  LexusButton& PICTURE_QUALITY_OFF=DISP;
+  // Zoom labels swap their physical PLUS/MINUS correspondence on IR vs wired.
+  // These read-only state snapshots are refreshed on every update().
+  LexusButton DETAIL, WIDE;
   LexusJoystick Joystick;
   bool AnyPressed=false, AnyHeld=false;
   bool AnyJustPressed=false, AnyJustHeld=false, AnyJustReleased=false;

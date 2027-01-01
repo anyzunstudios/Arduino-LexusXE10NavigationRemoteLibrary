@@ -1,11 +1,11 @@
-v0.3.1-alpha — 2027-01-01
+v0.3.2-alpha — 2027-01-01
 Seven successful host test executions using clang++ C++11 with -Wall -Wextra -Werror.
 PASS: 18 quantized extended NEC frames, micros rollover, classic NEC frame
 PASS: 18 wired / 14 IR profiles, legacy wired defaults, unknown/invalid cases
 PASS: measured MENU, NEC2 full repeat, NEC short repeat, orphan repeat, invalid command complement, 17 IR DISP frames across two captures
 PASS: public library API, external interrupt input, Lexus filtering, overflow/recovery, inverted input, end(), IR profile filtering
 PASS: public library API, external interrupt input, Lexus filtering, overflow/recovery, inverted input, end(), IR profile filtering
-PASS: dual interleaved inputs, physical profiles, timing, aliases, axes, one-update events, raw data, foreign filtering, overflow, slots, inversion and rollover
-PASS: dual interleaved inputs, physical profiles, timing, aliases, axes, one-update events, raw data, foreign filtering, overflow, slots, inversion and rollover
+PASS: dual interleaved inputs, physical profiles, timing, Japanese aliases, axes, one-update events, raw data, foreign filtering, overflow, slots, inversion and rollover
+PASS: dual interleaved inputs, physical profiles, timing, Japanese aliases, axes, one-update events, raw data, foreign filtering, overflow, slots, inversion and rollover
 
-Verified 18 wired / 14 IR mappings, both DISP commands, DEST alias, captured timing from two IR DISP logs, independent input states and filtering. Physical dual-input bench validation and ESP32 toolchain builds remain pending.
+Verified TV/OFF alias, profile-aware DETAIL/WIDE alias states and events, existing aliases, 18 wired / 14 IR mappings, two interleaved inputs and backward-compatible legacy APIs. Physical dual-input bench validation and ESP32 toolchain builds remain pending.

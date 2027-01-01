@@ -26,6 +26,12 @@ void loop() {
     Serial.println(F("MAP/POS long action"));
   if (Remote.AnyHeld && Remote.Display.JustHeld && Remote.DISP.Held)
     Serial.println(F("DISPLAY/DISP long action"));
+  // Japanese regional markings expose the same underlying button states.
+  if (Remote.TV.JustPressed) Serial.println(F("TV/OFF"));
+  if (Remote.WIDE.JustPressed || Remote.DETAIL.JustPressed)
+    Serial.println(Remote.WIDE.JustPressed ? F("WIDE") : F("DETAIL"));
+  if (Remote.CURRENT_POSITION.JustPressed) Serial.println(F("CURRENT_POSITION"));
+  if (Remote.SCREEN.JustHeld) Serial.println(F("SCREEN held"));
   // DEST and DESTINATION refer to the same wired-only button state.
   if (Remote.DEST.JustPressed) Serial.println(F("DEST pressed"));
   if (Remote.MENU.JustPressed || Remote.BACK.JustReleased)

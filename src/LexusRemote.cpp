@@ -154,6 +154,8 @@ void LexusRemote::accept(const nec::Frame& f,uint32_t end) {
   }
 }
 void LexusRemote::syncState() {
+  DETAIL=profile_==RemoteTypeIR ? MINUS : PLUS;
+  WIDE=profile_==RemoteTypeIR ? PLUS : MINUS;
   AnyPressed=active_!=B::Unknown && state(active_).Pressed;
   AnyHeld=AnyPressed && state(active_).Held;
   Joystick.X=Joystick.Y=0;
@@ -172,7 +174,7 @@ void LexusRemote::syncState() {
 }
 void LexusRemote::update() {
   clearEvents();
-  if (slot_<0) return;
+  if (slot_<0) { syncState(); return; }
   // Bounded work per call. Overflow releases the button instead of leaving it stuck.
   for (uint8_t i=0;i<Capacity;++i) {
     Pulse p;

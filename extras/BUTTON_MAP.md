@@ -2,28 +2,28 @@
 
 ## Quick comparison
 
-| Button name | Wired code | IR code |
-|---|---|---|
-| MENU | `0xCE` | `0xCE` |
-| UP | `0xC0` | `0xC0` |
-| DOWN | `0xC1` | `0xC1` |
-| RIGHT | `0xC2` | `0xC2` |
-| LEFT | `0xC3` | `0xC3` |
-| UP_RIGHT | `0xC4` | `0xC4` |
-| DOWN_RIGHT | `0xC5` | `0xC5` |
-| UP_LEFT | `0xC6` | `0xC6` |
-| DOWN_LEFT | `0xC7` | `0xC7` |
-| ENTER | `0xC8` | `0xC8` |
-| PLUS | `0xD0` | `0xD1` |
-| MINUS | `0xD1` | `0xD0` |
-| MAP (wired) / POS (IR) | `0xCF` | `0xCF` |
-| DISP | `0xD2` | `0xCD` |
-| DEST | `0xCB` | — |
-| BACK | `0xCC` | — |
-| OFF | `0x89` | — |
-| INFO | `0x94` | — |
+| Button name (EU/US) | Wired code | IR code | Wired JP label | IR JP label |
+|---|---|---|---|---|
+| MENU | `0xCE` | `0xCE` | メニュー | メニュー |
+| UP | `0xC0` | `0xC0` | ↑ | ↑ |
+| DOWN | `0xC1` | `0xC1` | ↓ | ↓ |
+| RIGHT | `0xC2` | `0xC2` | → | → |
+| LEFT | `0xC3` | `0xC3` | ← | ← |
+| UP_RIGHT | `0xC4` | `0xC4` | ↗ | ↗ |
+| DOWN_RIGHT | `0xC5` | `0xC5` | ↘ | ↘ |
+| UP_LEFT | `0xC6` | `0xC6` | ↖ | ↖ |
+| DOWN_LEFT | `0xC7` | `0xC7` | ↙ | ↙ |
+| ENTER | `0xC8` | `0xC8` | 決定 | 決定 |
+| PLUS | `0xD0` | `0xD1` | 詳細 | 広域 |
+| MINUS | `0xD1` | `0xD0` | 広域 | 詳細 |
+| MAP (wired) / POS (IR) | `0xCF` | `0xCF` | 現在地 / 再音声 | 現在地 |
+| DISP | `0xD2` | `0xCD` | 画質・消 | 画面 |
+| DEST | `0xCB` | — | 目的地設定 | — |
+| BACK | `0xCC` | — | 戻る | — |
+| OFF | `0x89` | — | TV | — |
+| INFO | `0x94` | — | 情報 | — |
 
-— = no physical button on that remote.
+— = no physical button on that remote. The arrows represent joystick directions (diagonals are combined positions, not separate printed labels). The Japanese units use the same commands as their EU/US equivalents; the printed legends are different. The maintainer verified this in a physical test on 2027-01-01. Note that the JP IR detail/wide legends correspond to the IR physical minus/plus positions, respectively, whereas the JP wired layout is the reverse.
 
 ## Wired capture evidence
 
@@ -52,7 +52,7 @@ Bench capture on Raspberry Pi Pico 2, 2026-12-30. Extended NEC2, address 0x4480,
 
 ## Wireless IR remote profile (physical button inventory confirmed, 2027-01-01)
 
-Remote units from the US, EU and JP markets were verified in bench testing, as reported by the project maintainer; exact model/market combinations are not catalogued. The IR controller also uses extended NEC2 at address `0x4480`. The user confirmed the following 14 actual physical controls. The wired map above retains all 18 controls. Select the IR profile explicitly: the shared address cannot distinguish the two models.
+Remote units from the US, EU and JP markets were verified in bench testing, as reported by the project maintainer; exact model/market combinations are not catalogued. At the 2027-01-01 follow-up bench test, the maintainer confirmed the Japanese units use the same commands, with regional labels differing: Japanese wired TV is `0x89` (EU/US OFF). Japanese DETAIL is `0xD0` on both controllers and WIDE is `0xD1` on both; the physical PLUS/MINUS correspondence differs by profile. The IR controller also uses extended NEC2 at address `0x4480`. The user confirmed the following 14 actual physical controls. The wired map above retains all 18 controls. Select the IR profile explicitly: the shared address cannot distinguish the two models.
 
 | Button (IR) | Command | Inverse | Wire bytes |
 |---|---|---|---|

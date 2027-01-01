@@ -1,6 +1,6 @@
 # Arduino Lexus XE10 Navigation Remote Library
 
-**v0.3.1-alpha · Lexus IS200 / IS300 · Toyota Altezza · Arduino AVR / ESP32 / Pico**
+**v0.3.2-alpha · Lexus IS200 / IS300 · Toyota Altezza · Arduino AVR / ESP32 / Pico**
 
 Reuse your original Lexus navigation controller in your own projects. You do not need to understand the NEC2 protocol or hexadecimal commands: connect the remote, select its type and use familiar button names in Arduino. Supports the wired controller and the wireless IR docking base, including two independent remotes on one microcontroller. The wired controller has 18 controls and the IR controller has 14. **Verified with remote units from the US, European and Japanese markets** (reported physical bench tests; exact model-year combinations are not yet catalogued).
 
@@ -21,7 +21,7 @@ Developed by **AE&D — Anyzun Electronics & Development**.
 | **Wired (R15)** | <img src="docs/remotes/Wired_EU_US.jpg" alt="Wired EU/US navigation controller" width="240"> | <img src="docs/remotes/Wired_JP.jpg" alt="Wired Japanese navigation controller" width="240"> |
 | **Wireless IR (D45)** | <img src="docs/remotes/IR_EU_US.jpg" alt="Wireless IR EU/US navigation remote" width="240"> | <img src="docs/remotes/IR_JP.jpg" alt="Wireless IR Japanese navigation remote" width="240"> |
 
-**Photo notes:** The photographed EU/US wired controller has a 3D-printed joystick repair; the original `ENT` (ENTER) marking is therefore not visible. The centre button retains its ENTER function. The Japanese wired controller has a button marked TV in the position labelled OFF on the EU/US unit; its exact raw command has not yet been individually confirmed, so do not assume interchangeability. The Japanese IR handset uses Japanese labels for MENU, zoom, ENTER, POS and DISP. The photographs illustrate physical variants, not a guarantee of compatibility with every market/model-year combination.
+**Photo notes:** The photographed EU/US wired controller has a 3D-printed joystick repair; the original `ENT` (ENTER) marking is therefore not visible. The centre button retains its ENTER function. The Japanese wired controller has a button marked TV in the position labelled OFF on the EU/US unit; bench testing confirmed it transmits the same `0x89` command. The new `Remote.TV` alias is equivalent to `Remote.OFF`. The Japanese IR handset uses Japanese labels for MENU, zoom, ENTER, POS and DISP. The photographs illustrate physical variants, not a guarantee of compatibility with every market/model-year combination.
 
 ### 2. Connect it safely
 Use a fused/current-limited regulated 12 V supply for ACC and connect the remote and microcontroller grounds together. The controller's data line is approximately 5 V at idle; **never connect a 12 V supply wire to a GPIO.** For a 3.3 V board, use level adaptation and confirm actual voltage (see the [divider and pinout](#5-v--33-v-resistor-divider-1-kω--2-kω)). Do not drive an unpowered input.
@@ -42,7 +42,7 @@ Use a fused/current-limited regulated 12 V supply for ACC and connect the remote
 4. Select your board and USB port, click **Upload**, and open the **Serial Monitor at 115200 baud**.
 5. Press a button. The example prints the button name once per press, such as `MENU`, `PLUS`, `ENTER` or `DISP` (IR). No arm command or HEX decoding required.
 
-For Pico/Pico 2/Zero, a precompiled UF2 can also be dragged to the RPI-RP2 or RP2350 drive after connecting the board in BOOTSEL mode; see [current firmware](extras/compiled-v0.3.1-alpha/). Use the file for your exact board and remote. Use Arduino IDE to upload if you have another MCU.
+For Pico/Pico 2/Zero, a precompiled UF2 can also be dragged to the RPI-RP2 or RP2350 drive after connecting the board in BOOTSEL mode; see [current firmware](extras/compiled-v0.3.2-alpha/). Use the file for your exact board and remote. Use Arduino IDE to upload if you have another MCU.
 
 ## Easy API
 
@@ -85,6 +85,40 @@ void loop() {
 | `Remote.RemoteRawID` / `Remote.RemoteCommandRaw` / `Remote.RemoteDataRaw` | Last valid address, command byte, and full 32-bit frame |
 
 All 18 wired and 14 IR physical button functions are accessible. Wired-only buttons remain inactive on the IR profile. `MAP` / `POS` and `DEST` / `DESTINATION` are aliases (DEST is the wired-only physical label); use `DISP` or `Display` on either remote (Arduino reserves uppercase `DISPLAY` as a macro). The name reported is `POS` for IR and `MAP` for wired; **DISP** is the physical label on both (wired D2, IR CD). Each instance selects the appropriate protocol map automatically from its explicit type.
+
+### Japanese-market aliases
+
+Use the same `RemoteTypeWired` or `RemoteTypeIR` for Japanese units. No regional protocol selector is needed. The canonical `LastButtonName` / low-level diagnostic output stays compatible (e.g. wired TV reports `OFF`). The following aliases expose the same button states and one-update events without extra NEC commands:
+
+| API alias | Japanese marking / English meaning | Underlying wired state | Underlying IR state |
+|---|---|---|---|
+| `Remote.TV` | TV | OFF (89) | Inactive |
+| `Remote.CURRENT_POSITION` | 現在地 — current position | MAP (CF) | POS (CF) |
+| `Remote.CONFIRM` | 決定 — confirm | ENTER (C8) | ENTER (C8) |
+| `Remote.RETURN` | 戻る — return | BACK (CC) | Inactive |
+| `Remote.INFORMATION` | 情報 — information | INFO (94) | Inactive |
+| `Remote.SCREEN` | 画面 — screen | DISP (D2) | DISP (CD) |
+| `Remote.PICTURE_QUALITY_OFF` | 画質・消 — picture quality / off | DISP (D2) | DISP (CD) |
+| `Remote.DETAIL` | 詳細 — detail / zoom in | PLUS (D0) | MINUS (D0) |
+| `Remote.WIDE` | 広域 — wide area / zoom out | MINUS (D1) | PLUS (D1) |
+| `Remote.DEST` / `Remote.DESTINATION` | 目的地設定 — set destination | DEST (CB) | Inactive |
+
+`DETAIL` and `WIDE` are profile-aware read-only state snapshots refreshed on every `update()`; the other entries directly alias existing states. `CURRENT_POSITION` does not generate a separate voice action: the wired top button also bears the repeat-voice legend, but no distinct NEC command has been observed. The aliases only report button input, not automatically execute navigation, TV or picture functions.
+
+```cpp
+Remote.update();
+if (Remote.TV.JustPressed) {
+  // Japanese wired TV; same physical command as EU/US OFF.
+}
+if (Remote.DETAIL.Pressed) {
+  // Zoom in / detail, automatically mapped for the connected controller.
+}
+if (Remote.WIDE.JustPressed) {
+  // Wide-area view / zoom out.
+}
+```
+
+See [JapaneseAliases](https://github.com/anyzunstudios/Arduino-LexusXE10NavigationRemoteLibrary/tree/main/examples/JapaneseAliases) for a complete sketch.
 
 ### Two remotes on one board
 
@@ -130,6 +164,7 @@ The measured NEC2 repeats arrive about every 108 ms. A short physical press can 
 | [JoystickAxes](examples/JoystickAxes/) | Read all joystick directions as X/Y |
 | [ControlLED](examples/ControlLED/) | Control an LED while PLUS is pressed |
 | [RawData](examples/RawData/) | View address, command and full raw data |
+| [JapaneseAliases](examples/JapaneseAliases/) | Japanese legends and profile-aware zoom aliases |
 | [AllFunctions](examples/AllFunctions/) | Demonstrate the complete easy API |
 | [NEC2Decoder](examples/NEC2Decoder/) / [LexusRemoteDecoder](examples/LexusRemoteDecoder/) | Original advanced diagnostic output |
 
@@ -309,41 +344,41 @@ void loop() {
 
 All commands use extended address `0x4480`. Wired: 18 controls; IR: 14 controls.
 
-| Button name | Wired code | IR code |
-|---|---|---|
-| MENU | `0xCE` | `0xCE` |
-| UP | `0xC0` | `0xC0` |
-| DOWN | `0xC1` | `0xC1` |
-| RIGHT | `0xC2` | `0xC2` |
-| LEFT | `0xC3` | `0xC3` |
-| UP_RIGHT | `0xC4` | `0xC4` |
-| DOWN_RIGHT | `0xC5` | `0xC5` |
-| UP_LEFT | `0xC6` | `0xC6` |
-| DOWN_LEFT | `0xC7` | `0xC7` |
-| ENTER | `0xC8` | `0xC8` |
-| PLUS | `0xD0` | `0xD1` |
-| MINUS | `0xD1` | `0xD0` |
-| MAP (wired) / POS (IR) | `0xCF` | `0xCF` |
-| DISP | `0xD2` | `0xCD` |
-| DEST | `0xCB` | — |
-| BACK | `0xCC` | — |
-| OFF | `0x89` | — |
-| INFO | `0x94` | — |
+| Button name (EU/US) | Wired code | IR code | Wired JP label | IR JP label |
+|---|---|---|---|---|
+| MENU | `0xCE` | `0xCE` | メニュー | メニュー |
+| UP | `0xC0` | `0xC0` | ↑ | ↑ |
+| DOWN | `0xC1` | `0xC1` | ↓ | ↓ |
+| RIGHT | `0xC2` | `0xC2` | → | → |
+| LEFT | `0xC3` | `0xC3` | ← | ← |
+| UP_RIGHT | `0xC4` | `0xC4` | ↗ | ↗ |
+| DOWN_RIGHT | `0xC5` | `0xC5` | ↘ | ↘ |
+| UP_LEFT | `0xC6` | `0xC6` | ↖ | ↖ |
+| DOWN_LEFT | `0xC7` | `0xC7` | ↙ | ↙ |
+| ENTER | `0xC8` | `0xC8` | 決定 | 決定 |
+| PLUS | `0xD0` | `0xD1` | 詳細 | 広域 |
+| MINUS | `0xD1` | `0xD0` | 広域 | 詳細 |
+| MAP (wired) / POS (IR) | `0xCF` | `0xCF` | 現在地 / 再音声 | 現在地 |
+| DISP | `0xD2` | `0xCD` | 画質・消 | 画面 |
+| DEST | `0xCB` | — | 目的地設定 | — |
+| BACK | `0xCC` | — | 戻る | — |
+| OFF | `0x89` | — | TV | — |
+| INFO | `0x94` | — | 情報 | — |
 
-— = no physical button on that remote.
+— = no physical button on that remote. The arrows represent joystick directions (diagonals are combined positions, not separate printed labels). The Japanese units use the same commands as their EU/US equivalents; the printed legends are different. The maintainer verified this in a physical test on 2027-01-01. Note that the JP IR detail/wide legends correspond to the IR physical minus/plus positions, respectively, whereas the JP wired layout is the reverse.
 
 Holding MAP for ~9.26 s produced 87 identical `CF` frames; **no separate VOICE command observed**. A receiver may interpret a long press as Voice; this remains application behaviour, not a verified additional command. Full inverse bytes and sample-frame references are in [BUTTON_MAP.md](extras/BUTTON_MAP.md).
 
 
 ## Build and verification
 
-- **36/36 fresh firmware builds** for v0.3.1-alpha: six published example applications on six boards (UNO, Nano, Mega 2560, Pico, Pico 2 and RP2040 Zero). All ten example sketches compiled on all six boards in v0.3.0-alpha.
-- **Seven host test executions passed:** original NEC parser and wired/IR maps, legacy API and header, interleaved dual inputs, independent timings, invalid/foreign frames, event semantics, aliases, joystick, raw data, overflow, timestamp rollover and electrical polarity simulation.
-- Dual remote UNO/Nano example: 1,374 bytes of global RAM (67% of 2 KB), leaving 674 bytes for stack/local variables. Single beginner sketch uses 839 bytes. Physical dual-input validation remains pending; avoid blocking operations and extra large allocations.
-- ESP32 family source support retained, but fresh v0.3.1-alpha ESP32 builds remain pending because the toolchain is unavailable on the test computer. Prior v0.2.0-alpha compiled on ESP32/C3/S3.
+- **42/42 fresh firmware builds** for v0.3.2-alpha: seven selected applications on six boards (UNO, Nano, Mega 2560, Pico, Pico 2 and RP2040 Zero), including the new JapaneseAliases example. Previous ten sketches compiled across six boards in v0.3.0-alpha.
+- **Seven host test executions passed:** original NEC parser and wired/IR maps, legacy API and header, interleaved dual inputs, independent timings, invalid/foreign frames, event semantics, Japanese aliases, joystick, raw data, overflow, timestamp rollover and electrical polarity simulation.
+- Dual remote UNO/Nano example: 1,438 bytes of global RAM (70% of 2 KB), leaving 610 bytes for stack/local variables. Single beginner sketch uses 871 bytes. Physical dual-input validation remains pending; avoid blocking operations and extra large allocations.
+- ESP32 family source support retained, but fresh v0.3.2-alpha ESP32 builds remain pending because the toolchain is unavailable on the test computer. Prior v0.2.0-alpha compiled on ESP32/C3/S3.
 - Wired 18-button mapping and the IR 14-button physical inventory and differences confirmed in bench testing. Physical testing of the new high-level API and comprehensive IR electrical checks remain pending.
 
-[Build report](extras/BUILD_RESULTS.txt) · [Test results](extras/TEST_RESULTS.txt) · [Current firmware](extras/compiled-v0.3.1-alpha/) · [SHA-256 checksums](extras/FIRMWARE_SHA256SUMS.txt) · [Changelog](CHANGELOG.md). The older precompiled folders retain historical releases; do not use them to test the v0.3.1-alpha API.
+[Build report](extras/BUILD_RESULTS.txt) · [Test results](extras/TEST_RESULTS.txt) · [Current firmware](extras/compiled-v0.3.2-alpha/) · [SHA-256 checksums](extras/FIRMWARE_SHA256SUMS.txt) · [Changelog](CHANGELOG.md). The older precompiled folders retain historical releases; do not use them to test the v0.3.2-alpha API.
 
 ## About AE&D
 
