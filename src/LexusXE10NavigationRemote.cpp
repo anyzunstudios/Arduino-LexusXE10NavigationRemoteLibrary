@@ -101,9 +101,12 @@ bool read(Frame& frame) {
   return false;
 }
 bool readLexus(Frame& frame) {
+  return readLexus(frame,RemoteProfile::Wired);
+}
+bool readLexus(Frame& frame,RemoteProfile profile) {
   for (uint8_t i=0;i<8 && read(frame);++i) {
     if (frame.valid && frame.extended && frame.address==0x4480 &&
-        strcmp(buttonName(frame),"UNKNOWN")!=0) return true;
+        strcmp(buttonName(frame,profile),"UNKNOWN")!=0) return true;
   }
   return false;
 }

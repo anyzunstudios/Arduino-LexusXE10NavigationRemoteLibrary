@@ -14,5 +14,15 @@ int main() {
   pulse(1,215290-t);pulse(0,9000);pulse(1,2250);pulse(0,560);assert(frames==3 && f.kind==Kind::ShortRepeat && f.valid && f.command==0xCE);
   d.reset(); pulse(1,50000);pulse(0,9000);pulse(1,2250);pulse(0,560);assert(frames==4 && f.kind==Kind::OrphanRepeat && !f.valid);
   d.reset(); pulse(1,50000);pulse(0,9000);pulse(1,4500); for(int i=0;i<32;++i){pulse(0,560);pulse(1,560);}pulse(0,560);assert(frames==5 && !f.valid);
-  std::puts("PASS: measured MENU, NEC2 full repeat, NEC short repeat, orphan repeat, invalid command complement");
+  // Reconstruct pulse widths from the reported IR DISP word and measured frame intervals.
+  d.reset();
+  auto disp=[&](){pulse(0,8923); pulse(1,4463); for(unsigned i=0;i<32;++i){pulse(0,558);pulse(1,(0x32CD4480u&(uint32_t(1)<<i))?1674:558);}pulse(0,558);};
+  disp(); assert(frames==6 && f.raw==0x32CD4480u && f.valid && f.extended && f.kind==Kind::Full);
+  const uint32_t intervals[]={107468,107486,107464,107468,107487,107468,107486,107464};
+  for(uint32_t interval:intervals){
+    pulse(1,f.start_us+interval-t);disp();
+    assert(f.kind==Kind::FullRepeat && f.delta_us==interval && f.valid && f.command==0xCD && f.inverse==0x32);
+  }
+  assert(frames==14);
+  std::puts("PASS: measured MENU, NEC2 full repeat, NEC short repeat, orphan repeat, invalid command complement, nine IR DISP frames");
 }

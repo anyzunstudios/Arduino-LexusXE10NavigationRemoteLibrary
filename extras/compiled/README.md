@@ -1,0 +1,3 @@
+# Legacy v0.2.0-alpha firmware
+
+These are the original, wired-profile v0.2.0-alpha binaries (18 builds across nine targets). They do not include the new IR mapping. For v0.2.1-alpha use [the current builds](../compiled-v0.2.1-alpha/) or compile the current source for your board. The prior [build report](https://github.com/anyzunstudios/Arduino-LexusXE10NavigationRemoteLibrary/blob/a302144a35abcab168203110f20bd2ea7c3efb59/extras/BUILD_RESULTS.txt) and [checksums](https://github.com/anyzunstudios/Arduino-LexusXE10NavigationRemoteLibrary/blob/a302144a35abcab168203110f20bd2ea7c3efb59/extras/FIRMWARE_SHA256SUMS.txt) remain available.

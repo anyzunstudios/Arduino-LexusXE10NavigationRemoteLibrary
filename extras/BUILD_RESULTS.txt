@@ -1,76 +1,54 @@
-Arduino Lexus XE10 Navigation Remote Library v0.2.0-alpha
-Full rebuild after startup banner update — 2027-01-01
-Arduino AVR Boards 1.8.8; Arduino-Pico 6.3.2; Espressif ESP32 3.3.12
-18/18 builds successful; all 42 firmware files verified. All application/merged/UF2/HEX artifacts contain the correct new mode-specific startup banner; no old banners found. Bootloader and partition files verified by byte digest. Physical validation status unchanged.
+Arduino Lexus XE10 Navigation Remote Library v0.2.1-alpha
+2027-01-01 — IR profile update
+Arduino AVR Boards 1.8.8; Arduino-Pico 6.3.2
+12/12 fresh builds on six targets; 18 firmware files checked for current version and profile strings.
+ESP32, ESP32-C3, ESP32-S3: source supported, fresh builds for v0.2.1-alpha pending (toolchain not installed).
+Previous v0.2.0-alpha binaries (including ESP32) remain in extras/compiled.
 
-uno NEC2Decoder
-Sketch uses 5018 bytes (15%) of program storage space. Maximum is 32256 bytes.
-Global variables use 812 bytes (39%) of dynamic memory, leaving 1236 bytes for local variables. Maximum is 2048 bytes.
+mega2560/LexusRemoteDecoder.log
+Sketch uses 6944 bytes (2%) of program storage space. Maximum is 253952 bytes.
+Global variables use 947 bytes (11%) of dynamic memory, leaving 7245 bytes for local variables. Maximum is 8192 bytes.
 
-uno LexusRemoteDecoder
-Sketch uses 5364 bytes (16%) of program storage space. Maximum is 32256 bytes.
-Global variables use 1074 bytes (52%) of dynamic memory, leaving 974 bytes for local variables. Maximum is 2048 bytes.
-
-nano NEC2Decoder
-Sketch uses 5018 bytes (16%) of program storage space. Maximum is 30720 bytes.
-Global variables use 812 bytes (39%) of dynamic memory, leaving 1236 bytes for local variables. Maximum is 2048 bytes.
-
-nano LexusRemoteDecoder
-Sketch uses 5364 bytes (17%) of program storage space. Maximum is 30720 bytes.
-Global variables use 1074 bytes (52%) of dynamic memory, leaving 974 bytes for local variables. Maximum is 2048 bytes.
-
-mega2560 NEC2Decoder
+mega2560/NEC2Decoder.log
 Sketch uses 6370 bytes (2%) of program storage space. Maximum is 253952 bytes.
 Global variables use 824 bytes (10%) of dynamic memory, leaving 7368 bytes for local variables. Maximum is 8192 bytes.
 
-mega2560 LexusRemoteDecoder
-Sketch uses 6716 bytes (2%) of program storage space. Maximum is 253952 bytes.
-Global variables use 1086 bytes (13%) of dynamic memory, leaving 7106 bytes for local variables. Maximum is 8192 bytes.
+nano/LexusRemoteDecoder.log
+Sketch uses 5592 bytes (18%) of program storage space. Maximum is 30720 bytes.
+Global variables use 935 bytes (45%) of dynamic memory, leaving 1113 bytes for local variables. Maximum is 2048 bytes.
 
-pico NEC2Decoder
+nano/NEC2Decoder.log
+Sketch uses 5018 bytes (16%) of program storage space. Maximum is 30720 bytes.
+Global variables use 812 bytes (39%) of dynamic memory, leaving 1236 bytes for local variables. Maximum is 2048 bytes.
+
+pico/LexusRemoteDecoder.log
+Sketch uses 58104 bytes (2%) of program storage space. Maximum is 2093056 bytes.
+Global variables use 10788 bytes (4%) of dynamic memory, leaving 251356 bytes for local variables. Maximum is 262144 bytes.
+
+pico/NEC2Decoder.log
 Sketch uses 57496 bytes (2%) of program storage space. Maximum is 2093056 bytes.
 Global variables use 10768 bytes (4%) of dynamic memory, leaving 251376 bytes for local variables. Maximum is 262144 bytes.
 
-pico LexusRemoteDecoder
-Sketch uses 57880 bytes (2%) of program storage space. Maximum is 2093056 bytes.
-Global variables use 10784 bytes (4%) of dynamic memory, leaving 251360 bytes for local variables. Maximum is 262144 bytes.
+pico2/LexusRemoteDecoder.log
+Sketch uses 55372 bytes (1%) of program storage space. Maximum is 4186112 bytes.
+Global variables use 11556 bytes (2%) of dynamic memory, leaving 512732 bytes for local variables. Maximum is 524288 bytes.
 
-pico2 NEC2Decoder
+pico2/NEC2Decoder.log
 Sketch uses 54708 bytes (1%) of program storage space. Maximum is 4186112 bytes.
 Global variables use 11552 bytes (2%) of dynamic memory, leaving 512736 bytes for local variables. Maximum is 524288 bytes.
 
-pico2 LexusRemoteDecoder
-Sketch uses 55132 bytes (1%) of program storage space. Maximum is 4186112 bytes.
-Global variables use 11552 bytes (2%) of dynamic memory, leaving 512736 bytes for local variables. Maximum is 524288 bytes.
+rp2040_zero/LexusRemoteDecoder.log
+Sketch uses 58112 bytes (2%) of program storage space. Maximum is 2093056 bytes.
+Global variables use 10788 bytes (4%) of dynamic memory, leaving 251356 bytes for local variables. Maximum is 262144 bytes.
 
-rp2040_zero NEC2Decoder
+rp2040_zero/NEC2Decoder.log
 Sketch uses 57504 bytes (2%) of program storage space. Maximum is 2093056 bytes.
 Global variables use 10768 bytes (4%) of dynamic memory, leaving 251376 bytes for local variables. Maximum is 262144 bytes.
 
-rp2040_zero LexusRemoteDecoder
-Sketch uses 57888 bytes (2%) of program storage space. Maximum is 2093056 bytes.
-Global variables use 10784 bytes (4%) of dynamic memory, leaving 251360 bytes for local variables. Maximum is 262144 bytes.
+uno/LexusRemoteDecoder.log
+Sketch uses 5592 bytes (17%) of program storage space. Maximum is 32256 bytes.
+Global variables use 935 bytes (45%) of dynamic memory, leaving 1113 bytes for local variables. Maximum is 2048 bytes.
 
-esp32 NEC2Decoder
-Sketch uses 277196 bytes (21%) of program storage space. Maximum is 1310720 bytes.
-Global variables use 24204 bytes (7%) of dynamic memory, leaving 303476 bytes for local variables. Maximum is 327680 bytes.
-
-esp32 LexusRemoteDecoder
-Sketch uses 277668 bytes (21%) of program storage space. Maximum is 1310720 bytes.
-Global variables use 24204 bytes (7%) of dynamic memory, leaving 303476 bytes for local variables. Maximum is 327680 bytes.
-
-esp32c3 NEC2Decoder
-Sketch uses 301812 bytes (23%) of program storage space. Maximum is 1310720 bytes.
-Global variables use 16324 bytes (4%) of dynamic memory, leaving 311356 bytes for local variables. Maximum is 327680 bytes.
-
-esp32c3 LexusRemoteDecoder
-Sketch uses 302380 bytes (23%) of program storage space. Maximum is 1310720 bytes.
-Global variables use 16324 bytes (4%) of dynamic memory, leaving 311356 bytes for local variables. Maximum is 327680 bytes.
-
-esp32s3 NEC2Decoder
-Sketch uses 302946 bytes (23%) of program storage space. Maximum is 1310720 bytes.
-Global variables use 24512 bytes (7%) of dynamic memory, leaving 303168 bytes for local variables. Maximum is 327680 bytes.
-
-esp32s3 LexusRemoteDecoder
-Sketch uses 303402 bytes (23%) of program storage space. Maximum is 1310720 bytes.
-Global variables use 24512 bytes (7%) of dynamic memory, leaving 303168 bytes for local variables. Maximum is 327680 bytes.
+uno/NEC2Decoder.log
+Sketch uses 5018 bytes (15%) of program storage space. Maximum is 32256 bytes.
+Global variables use 812 bytes (39%) of dynamic memory, leaving 1236 bytes for local variables. Maximum is 2048 bytes.

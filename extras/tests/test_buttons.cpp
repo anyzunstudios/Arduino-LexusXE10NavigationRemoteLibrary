@@ -26,5 +26,25 @@ int main(){
   assert(!std::strcmp(nec::buttonName(0x4480,0xCE,true,false),"UNKNOWN"));
   assert(!std::strcmp(nec::buttonName(0x4480,0xCE,false,true),"UNKNOWN"));
   assert(!std::strcmp(nec::buttonName(0x4480,0xFF,true,true),"UNKNOWN"));
-  std::puts("PASS: all 18 mapped buttons and 4 unknown/invalid cases");
+  using nec::RemoteProfile;
+  const auto ir=RemoteProfile::IR;
+  const auto wired=RemoteProfile::Wired;
+  struct Mapping { uint8_t cmd; const char* fixed; const char* infrared; };
+  const Mapping mappings[]={
+    {0xC0,"UP","UP"},{0xC1,"DOWN","DOWN"},{0xC2,"RIGHT","RIGHT"},{0xC3,"LEFT","LEFT"},
+    {0xC4,"UP_RIGHT","UP_RIGHT"},{0xC5,"DOWN_RIGHT","DOWN_RIGHT"},{0xC6,"UP_LEFT","UP_LEFT"},{0xC7,"DOWN_LEFT","DOWN_LEFT"},
+    {0xC8,"ENTER","ENTER"},{0xCB,"DESTINATION","DESTINATION"},{0xCC,"BACK","BACK"},
+    {0xCD,"UNKNOWN","DISP"},{0xCE,"MENU","MENU"},{0xCF,"MAP","POS"},
+    {0xD0,"PLUS","MINUS"},{0xD1,"MINUS","PLUS"},{0xD2,"DISPLAY","UNKNOWN"},
+    {0x89,"OFF","OFF"},{0x94,"INFO","INFO"}
+  };
+  for (const auto& m:mappings) {
+    assert(!std::strcmp(nec::buttonName(0x4480,m.cmd,true,true,wired),m.fixed));
+    assert(!std::strcmp(nec::buttonName(0x4480,m.cmd,true,true,ir),m.infrared));
+    assert(!std::strcmp(nec::buttonName(0x4480,m.cmd,true,true),m.fixed));
+  }
+  assert(!std::strcmp(nec::buttonName(0x0480,0xCD,true,true,ir),"UNKNOWN"));
+  assert(!std::strcmp(nec::buttonName(0x4480,0xCD,true,false,ir),"UNKNOWN"));
+  assert(!std::strcmp(nec::buttonName(0x4480,0xCD,false,true,ir),"UNKNOWN"));
+  std::puts("PASS: wired and IR profiles, legacy wired defaults, unknown/invalid cases");
 }

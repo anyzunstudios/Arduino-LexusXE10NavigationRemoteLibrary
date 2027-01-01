@@ -22,3 +22,17 @@ Bench capture on Raspberry Pi Pico 2, 2026-12-30. Extended NEC2, address 0x4480,
 | OFF | 0x89 | 0x76 | 80 44 89 76 | 449–457 |
 | DISPLAY | 0xD2 | 0x2D | 80 44 D2 2D | 458–469 |
 | INFO | 0x94 | 0x6B | 80 44 94 6B | 470–483 |
+
+## Wireless IR remote profile (bench observations, 2027-01-01)
+
+The IR controller also uses extended NEC2 at address `0x4480`. Most commands match the wired controller, as reported during the physical bench test. Select the IR profile explicitly: the shared address cannot distinguish the two models.
+
+| Command | Wired function | IR function |
+|---|---|---|
+| `0xCF` | MAP | POS |
+| `0xD0` | PLUS | MINUS |
+| `0xD1` | MINUS | PLUS |
+| `0xCD` | Unknown | DISP |
+| `0xD2` | DISPLAY | Unknown / not confirmed |
+
+DISP capture: `80 44 CD 32` on the wire, raw `0x32CD4480`, one initial full frame and eight full-frame repeats (all valid); 107.464–107.487 ms between repeats, mean 107.475 ms. The IR profile shares the other wired labels provisionally, pending a complete item-by-item comparison. It does not interpret `D2` as an IR button without evidence.

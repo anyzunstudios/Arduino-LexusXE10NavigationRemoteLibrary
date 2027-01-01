@@ -8,6 +8,12 @@
 #ifndef NEC_ACTIVE_LOW
 #define NEC_ACTIVE_LOW 1
 #endif
+#if LEXUS_REMOTE_MODE
+#ifndef NEC_REMOTE_PROFILE
+#define NEC_REMOTE_PROFILE nec::RemoteProfile::Wired
+#endif
+static nec::RemoteProfile remoteProfile=NEC_REMOTE_PROFILE;
+#endif
 static uint32_t frameCount=0;
 static bool inputReady=false;
 static void hexFixed(uint32_t value,uint8_t digits) {
@@ -37,19 +43,23 @@ static void report(const nec::Frame& f) {
   Serial.print(f.extended ? F(" EXTENDED") : F(" CLASSIC"));
 #if LEXUS_REMOTE_MODE
   Serial.print(F(" button="));
-  Serial.print(nec::buttonName(f.address,f.command,f.extended,f.valid));
+  Serial.print(nec::buttonName(f,remoteProfile));
 #endif
   Serial.println();
 }
 static void printHelp() {
 #if LEXUS_REMOTE_MODE
   Serial.print(F("# Arduino Lexus XE10 Navigation Remote Library | Lexus buttons"));
+  Serial.print(remoteProfile==nec::RemoteProfile::IR ? F(" | IR (i)") : F(" | WIRED (w)"));
 #else
   Serial.print(F("# Arduino Lexus XE10 Navigation Remote Library | Generic NEC/NEC2"));
 #endif
-  Serial.print(F(" v0.2.0-alpha | GPIO/D"));
+  Serial.print(F(" v0.2.1-alpha | GPIO/D"));
   Serial.print(NEC_INPUT_PIN);
   Serial.println(F(" | live | 115200 baud | ?=help"));
+#if LEXUS_REMOTE_MODE
+  Serial.println(F("# i=IR remote, w=wired remote (profile selection is not automatic)"));
+#endif
   if (!inputReady) Serial.println(F("# ERROR: selected pin does not support external interrupts"));
 }
 void setup() {
@@ -60,7 +70,14 @@ void loop() {
   static bool connected=false;
   if (Serial && !connected) { connected=true; printHelp(); }
   if (!Serial) connected=false;
-  if (Serial.available() && Serial.read()=='?') printHelp();
+  if (Serial.available()) {
+    const int c=Serial.read();
+    if (c=='?') printHelp();
+#if LEXUS_REMOTE_MODE
+    else if (c=='i' || c=='I') { remoteProfile=nec::RemoteProfile::IR; printHelp(); }
+    else if (c=='w' || c=='W') { remoteProfile=nec::RemoteProfile::Wired; printHelp(); }
+#endif
+  }
   if (!inputReady) { delay(10); return; }
   nec::Frame f{};
   while (nec::read(f)) report(f);

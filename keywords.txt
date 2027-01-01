@@ -8,3 +8,4 @@ readLexus	KEYWORD2
 buttonName	KEYWORD2
 isRepeat	KEYWORD2
 takeDropped	KEYWORD2
+RemoteProfile	KEYWORD1

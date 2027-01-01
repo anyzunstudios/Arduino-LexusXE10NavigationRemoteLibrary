@@ -25,10 +25,11 @@ int main() {
   assert(!begin(99));
   assert(begin(2));
   unsigned count=0;
+  RemoteProfile profile=RemoteProfile::Wired;
   auto edge=[&](uint8_t l,uint32_t duration,bool drain) {
     now+=duration; level=l;
     if(edgeHandler) edgeHandler();
-    if(drain && readLexus(frame)) ++count;
+    if(drain && (profile==RemoteProfile::Wired ? readLexus(frame) : readLexus(frame,profile))) ++count;
   };
   auto send=[&](uint32_t raw,bool inverted=false) {
     auto e=[&](uint8_t l,uint32_t us){edge(inverted ? !l : l,us,true);};
@@ -53,5 +54,17 @@ int main() {
   send(0x31CE4480u,true);
   assert(count==3 && !std::strcmp(buttonName(frame),"MENU"));
   end();
-  std::puts("PASS: public library API, external interrupt input, Lexus filtering, overflow/recovery, inverted input, end()");
+  level=1; assert(begin(2));
+  send(0x32CD4480u); // IR DISP cannot pass the original wired reader.
+  assert(count==3);
+  profile=RemoteProfile::IR;
+  send(0x32CD4480u);
+  assert(count==4 && !std::strcmp(buttonName(frame,profile),"DISP"));
+  send(0x2DD24480u); // Wired DISPLAY is not a verified IR command.
+  assert(count==4);
+  send(0x2ED14480u); assert(count==5 && !std::strcmp(buttonName(frame,profile),"PLUS"));
+  send(0x2FD04480u); assert(count==6 && !std::strcmp(buttonName(frame,profile),"MINUS"));
+  send(0x30CF4480u); assert(count==7 && !std::strcmp(buttonName(frame,profile),"POS"));
+  end();
+  std::puts("PASS: public library API, external interrupt input, Lexus filtering, overflow/recovery, inverted input, end(), IR profile filtering");
 }

@@ -1,6 +1,6 @@
+v0.2.1-alpha — 2027-01-01
 PASS: 18 quantized extended NEC frames, micros rollover, classic NEC frame
-PASS: all 18 mapped buttons and 4 unknown/invalid cases
-PASS: measured MENU, NEC2 full repeat, NEC short repeat, orphan repeat, invalid command complement
-PASS: public library API, external interrupt input, Lexus filtering, overflow/recovery, inverted input, end()
-PASS: re-tested all four host tests after renaming the public header; legacy AEandD_NEC2.h API test also passes.
-PASS: re-tested all five host test executions after updating the startup banners (including legacy-header compatibility).
+PASS: wired and IR profiles, legacy wired defaults, unknown/invalid cases
+PASS: measured MENU, NEC2 full repeat, NEC short repeat, orphan repeat, invalid command complement, nine IR DISP frames (reconstructed from captured words and intervals)
+PASS: public library API, external interrupt input, Lexus filtering, overflow/recovery, inverted input, end(), IR profile filtering
+PASS: same public library API test via the legacy AEandD_NEC2.h header
