@@ -38,3 +38,6 @@ inline bool isRepeat(const Frame& f) {
   return f.kind==Kind::FullRepeat || f.kind==Kind::ShortRepeat;
 }
 }
+
+// Beginner-friendly, independently timed remote objects (up to two inputs).
+#include "LexusRemote.h"

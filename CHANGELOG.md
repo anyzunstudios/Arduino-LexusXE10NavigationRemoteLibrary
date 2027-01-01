@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.3.0-alpha
+- Add `LexusRemote` object API: two independently captured wired/IR inputs, typed profile constants, named button states and one-update events.
+- Configurable press, held and release thresholds (defaults 0 / 400 / 180 ms); never promote held from a timer alone.
+- Profile-specific maps with MAP/POS and Display/DISP aliases (Arduino reserves DISPLAY); joystick axes, last button name, any-button events, raw address/command/frame snapshots.
+- Add beginner, dual remote, timing, joystick, LED, raw data and all-functions examples.
+- Keep existing `nec::` API and diagnostics unchanged; add portable tests and English user manual.
+
 ## v0.2.1-alpha
 - Add explicit `nec::RemoteProfile::Wired` and `nec::RemoteProfile::IR` mappings; original APIs remain wired by default.
 - IR: CF=POS, D0=MINUS, D1=PLUS, CD=DISP. D2 remains verified only for the wired controller.

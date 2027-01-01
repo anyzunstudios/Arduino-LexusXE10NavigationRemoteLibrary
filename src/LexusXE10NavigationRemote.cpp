@@ -10,14 +10,18 @@ constexpr uint8_t SIZE=128;
 #endif
 constexpr uint8_t MASK=SIZE-1;
 struct Pulse { uint32_t end,width; uint8_t level; };
-volatile Pulse ring[SIZE];
-volatile uint8_t head=0,tail=0;
-volatile uint32_t dropped=0,lastEdge=0;
-volatile uint8_t lastLevel=1;
-uint8_t inputPin=DEFAULT_PIN;
-bool inverted=false, running=false;
-uint32_t reportedDropped=0;
-Decoder decoder;
+// Keep the legacy capture state lazy, so a sketch using only LexusRemote
+// does not reserve a second, unused capture ring on a 2 KB AVR.
+struct LegacyCapture {
+  volatile Pulse ring[SIZE];
+  volatile uint8_t head=0,tail=0;
+  volatile uint32_t dropped=0,lastEdge=0;
+  volatile uint8_t lastLevel=1;
+  uint8_t inputPin=DEFAULT_PIN;
+  bool inverted=false, running=false;
+  uint32_t reportedDropped=0;
+  Decoder decoder;
+};
 
 #if defined(ARDUINO_ARCH_ESP32)
 portMUX_TYPE mux=portMUX_INITIALIZER_UNLOCKED;
@@ -30,25 +34,31 @@ void lock() { noInterrupts(); }
 void unlock() { interrupts(); }
 #endif
 
+LegacyCapture& NEC_ISR legacy() {
+  static LegacyCapture capture;
+  return capture;
+}
 uint8_t NEC_ISR readLevel() {
-  const uint8_t level=digitalRead(inputPin)==HIGH;
-  return inverted ? !level : level;
+  auto& c=legacy();
+  const uint8_t level=digitalRead(c.inputPin)==HIGH;
+  return c.inverted ? !level : level;
 }
 void NEC_ISR onEdge() {
+  auto& c=legacy();
   const uint32_t now=micros();
   const uint8_t current=readLevel();
 #if defined(ARDUINO_ARCH_ESP32)
   portENTER_CRITICAL_ISR(&mux);
 #endif
-  const uint8_t previous=lastLevel;
+  const uint8_t previous=c.lastLevel;
   if (current!=previous) {
-    const uint32_t width=now-lastEdge;
-    lastEdge=now; lastLevel=current;
-    const uint8_t next=(head+1)&MASK;
-    if (next==tail) ++dropped;
+    const uint32_t width=now-c.lastEdge;
+    c.lastEdge=now; c.lastLevel=current;
+    const uint8_t next=(c.head+1)&MASK;
+    if (next==c.tail) ++c.dropped;
     else {
-      ring[head].end=now; ring[head].width=width; ring[head].level=previous;
-      head=next;
+      c.ring[c.head].end=now; c.ring[c.head].width=width; c.ring[c.head].level=previous;
+      c.head=next;
     }
   }
 #if defined(ARDUINO_ARCH_ESP32)
@@ -58,6 +68,7 @@ void NEC_ISR onEdge() {
 }
 
 bool begin(uint8_t pin,bool activeLow) {
+  auto& c=legacy();
   end();
   const int irq=digitalPinToInterrupt(pin);
 #ifdef NOT_AN_INTERRUPT
@@ -65,38 +76,40 @@ bool begin(uint8_t pin,bool activeLow) {
 #else
   if (irq<0) return false;
 #endif
-  inputPin=pin; inverted=!activeLow;
-  pinMode(inputPin,INPUT);
-  lastLevel=readLevel(); lastEdge=micros();
-  running=true;
+  c.inputPin=pin; c.inverted=!activeLow;
+  pinMode(c.inputPin,INPUT);
+  c.lastLevel=readLevel(); c.lastEdge=micros();
+  c.running=true;
   attachInterrupt(irq,onEdge,CHANGE);
   return true;
 }
 void end() {
-  if (running) detachInterrupt(digitalPinToInterrupt(inputPin));
-  running=false;
+  auto& c=legacy();
+  if (c.running) detachInterrupt(digitalPinToInterrupt(c.inputPin));
+  c.running=false;
   lock();
-  head=tail=0; dropped=0;
+  c.head=c.tail=0; c.dropped=0;
   unlock();
-  reportedDropped=0;
-  decoder.reset();
+  c.reportedDropped=0;
+  c.decoder.reset();
 }
 bool read(Frame& frame) {
-  if (!running) return false;
+  auto& c=legacy();
+  if (!c.running) return false;
   // Bound one call even when the signal is noisy.
   for (uint8_t i=0;i<SIZE;++i) {
     Pulse p;
     lock();
-    if (dropped) {
-      reportedDropped+=dropped; dropped=0; tail=head;
+    if (c.dropped) {
+      c.reportedDropped+=c.dropped; c.dropped=0; c.tail=c.head;
       unlock();
-      decoder.reset(); return false;
+      c.decoder.reset(); return false;
     }
-    if (tail==head) { unlock(); return false; }
-    p.end=ring[tail].end; p.width=ring[tail].width; p.level=ring[tail].level;
-    tail=(tail+1)&MASK;
+    if (c.tail==c.head) { unlock(); return false; }
+    p.end=c.ring[c.tail].end; p.width=c.ring[c.tail].width; p.level=c.ring[c.tail].level;
+    c.tail=(c.tail+1)&MASK;
     unlock();
-    if (decoder.feed(p.level,p.width,p.end,frame)) return true;
+    if (c.decoder.feed(p.level,p.width,p.end,frame)) return true;
   }
   return false;
 }
@@ -111,6 +124,7 @@ bool readLexus(Frame& frame,RemoteProfile profile) {
   return false;
 }
 uint32_t takeDropped() {
-  uint32_t result=reportedDropped; reportedDropped=0; return result;
+  auto& c=legacy();
+  uint32_t result=c.reportedDropped; c.reportedDropped=0; return result;
 }
 }

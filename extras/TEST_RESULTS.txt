@@ -1,6 +1,11 @@
-v0.2.1-alpha — 2027-01-01
+v0.3.0-alpha — 2027-01-01
+Seven successful host test executions using clang++ C++11 with -Wall -Wextra -Werror.
 PASS: 18 quantized extended NEC frames, micros rollover, classic NEC frame
 PASS: wired and IR profiles, legacy wired defaults, unknown/invalid cases
-PASS: measured MENU, NEC2 full repeat, NEC short repeat, orphan repeat, invalid command complement, nine IR DISP frames (reconstructed from captured words and intervals)
+PASS: measured MENU, NEC2 full repeat, NEC short repeat, orphan repeat, invalid command complement, nine IR DISP frames
 PASS: public library API, external interrupt input, Lexus filtering, overflow/recovery, inverted input, end(), IR profile filtering
-PASS: same public library API test via the legacy AEandD_NEC2.h header
+PASS: public library API, external interrupt input, Lexus filtering, overflow/recovery, inverted input, end(), IR profile filtering
+PASS: dual interleaved inputs, physical profiles, timing, aliases, axes, one-update events, raw data, foreign filtering, overflow, slots, inversion and rollover
+PASS: dual interleaved inputs, physical profiles, timing, aliases, axes, one-update events, raw data, foreign filtering, overflow, slots, inversion and rollover
+
+Dual API executed for AVR-sized and non-AVR-sized ring buffers. Tests use synthetic interleaved edge streams from measured NEC timings, not physical hardware. Physical dual-input tests and ESP32 toolchain builds remain pending.
