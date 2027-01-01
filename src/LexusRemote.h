@@ -61,6 +61,7 @@ public:
   LexusButton MENU, MAP, DESTINATION, UP, DOWN, RIGHT, LEFT, UP_RIGHT,
       DOWN_RIGHT, UP_LEFT, DOWN_LEFT, ENTER, PLUS, MINUS, BACK, OFF, DISP, INFO;
   LexusButton& POS=MAP;
+  LexusButton& DEST=DESTINATION; // Physical label; retain original member for compatibility.
   // Arduino cores reserve DISPLAY as a macro. Use DISP or Display instead.
   LexusButton& Display=DISP;
   LexusJoystick Joystick;

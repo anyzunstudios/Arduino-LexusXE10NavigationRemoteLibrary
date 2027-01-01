@@ -50,7 +50,7 @@ int main() {
   assert(!third.begin(1));
   assert(!w.setTiming(500,400,180) && !w.setTiming(0,400,0));
   assert(w.setTiming(0,400,180));
-  assert(&w.MAP==&w.POS && &ir.Display==&ir.DISP);
+  assert(&w.MAP==&w.POS && &ir.Display==&ir.DISP && &w.DEST==&w.DESTINATION);
   uint32_t start=100000;
   // Simultaneous frames with the same code must map differently.
   frame(2,start,word(0xD0));frame(3,start+2000,word(0xD0));run(w,ir,start);
@@ -87,12 +87,19 @@ int main() {
   start=now+100000; frame(2,start,word(0xCF));frame(3,start,word(0xCF));run(w,ir,start);
   assert(w.MAP.Pressed && ir.POS.Pressed && !strcmp(w.LastButtonName,"MAP") && !strcmp(ir.LastButtonName,"POS"));
   frame(2,start+108000,word(0xD2));frame(3,start+108000,word(0xCD));run(w,ir,start+108000);
-  assert(w.Display.Pressed && ir.DISP.Pressed && !strcmp(ir.LastButtonName,"DISP"));
+  assert(w.Display.Pressed && ir.DISP.Pressed && !strcmp(w.LastButtonName,"DISP") && !strcmp(ir.LastButtonName,"DISP"));
   // Foreign address and unknown wired/IR command don't refresh the button.
   frame(2,start+216000,word(0xD2,0x0480));frame(3,start+216000,word(0xD2));run(w,ir,start+216000);
   assert(w.RemoteRawID==0x0480 && ir.RemoteCommandRaw==0xD2 && ir.RawAvailable);
   assert(w.Display.Pressed && ir.DISP.Pressed);
   now+=80000;w.update();ir.update();assert(!w.AnyPressed && !ir.AnyPressed);
+  // Wired-only physical controls are unknown to the IR profile.
+  const uint8_t absent[]={0xCB,0xCC,0x89,0x94,0xD2};
+  for (uint8_t cmd:absent) {
+    start=now+100000;frame(3,start,word(cmd));run(w,ir,start);
+    assert(!ir.AnyPressed && !ir.AnyJustPressed && ir.RawAvailable);
+    assert(ir.RemoteRawID==0x4480 && ir.RemoteCommandRaw==cmd);
+  }
   // Invalid complement cannot extend a mapped press or replace raw data.
   start=now+100000;frame(2,start,word(0xCE));run(w,ir,start);
   assert(w.MENU.Pressed);
@@ -112,7 +119,7 @@ int main() {
   w.update();assert(!w.AnyPressed && w.AnyJustReleased && w.takeDropped()>0 && w.takeDropped()==0);
   if (!levels[2]) {now+=500;levels[2]=1;handlers[2]();w.update();}
   assert(w.setTiming(0,400,180));
-  start=now+100000;frame(2,start,word(0xCB));run(w,ir,start);assert(w.DESTINATION.Pressed);
+  start=now+100000;frame(2,start,word(0xCB));run(w,ir,start);assert(w.DEST.Pressed && w.DESTINATION.Pressed && !strcmp(w.LastButtonName,"DEST"));
   // Stop and re-use a slot; rollover and inverted signal.
   w.end();assert(!w.AnyPressed && handlers[2]==nullptr);
   assert(third.begin(1));third.end();

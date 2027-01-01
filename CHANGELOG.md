@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.3.1-alpha
+- Confirm the IR remote's 14 physical controls: MENU, eight joystick directions, ENTER, PLUS, MINUS, POS and DISP. Restrict its map; DEST (previously printed DESTINATION), BACK, OFF, INFO and wired DISP opcode D2 are not IR inputs.
+- Keep the 18-button wired command map and all public object members unchanged; correct printed names from DISPLAY to DISP on both controllers and DESTINATION to DEST on wired; retain DESTINATION as a compatibility alias. Unknown IR frames remain available through raw diagnostics.
+- Record a second measured DISP capture (CD, inverse 32), add profile/count regression tests, clarify replacing older installed Arduino library copies.
+
 ## v0.3.0-alpha
 - Add `LexusRemote` object API: two independently captured wired/IR inputs, typed profile constants, named button states and one-update events.
 - Configurable press, held and release thresholds (defaults 0 / 400 / 180 ms); never promote held from a timer alone.

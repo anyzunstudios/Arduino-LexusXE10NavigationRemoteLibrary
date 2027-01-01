@@ -26,6 +26,8 @@ void loop() {
     Serial.println(F("MAP/POS long action"));
   if (Remote.AnyHeld && Remote.Display.JustHeld && Remote.DISP.Held)
     Serial.println(F("DISPLAY/DISP long action"));
+  // DEST and DESTINATION refer to the same wired-only button state.
+  if (Remote.DEST.JustPressed) Serial.println(F("DEST pressed"));
   if (Remote.MENU.JustPressed || Remote.BACK.JustReleased)
     Serial.println(F("MENU pressed or BACK released"));
   static int8_t previousX=0,previousY=0;

@@ -54,7 +54,7 @@ static void printHelp() {
 #else
   Serial.print(F("# Arduino Lexus XE10 Navigation Remote Library | Generic NEC/NEC2"));
 #endif
-  Serial.print(F(" v0.3.0-alpha | GPIO/D"));
+  Serial.print(F(" v0.3.1-alpha | GPIO/D"));
   Serial.print(NEC_INPUT_PIN);
   Serial.println(F(" | live | 115200 baud | ?=help"));
 #if LEXUS_REMOTE_MODE

@@ -1,8 +1,8 @@
 # Arduino Lexus XE10 Navigation Remote Library
 
-**v0.3.0-alpha · Lexus IS200 / IS300 · Toyota Altezza · Arduino AVR / ESP32 / Pico**
+**v0.3.1-alpha · Lexus IS200 / IS300 · Toyota Altezza · Arduino AVR / ESP32 / Pico**
 
-Reuse your original Lexus navigation controller in your own projects. You do not need to understand the NEC2 protocol or hexadecimal commands: connect the remote, select its type and use familiar button names in Arduino. Supports the wired controller and the wireless IR docking base, including two independent remotes on one microcontroller.
+Reuse your original Lexus navigation controller in your own projects. You do not need to understand the NEC2 protocol or hexadecimal commands: connect the remote, select its type and use familiar button names in Arduino. Supports the wired controller and the wireless IR docking base, including two independent remotes on one microcontroller. The wired controller has 18 controls and the IR controller has 14. **Verified with remote units from the US, European and Japanese markets** (reported physical bench tests; exact model-year combinations are not yet catalogued).
 
 Developed by **AE&D — Anyzun Electronics & Development**.
 
@@ -25,13 +25,15 @@ Use a fused/current-limited regulated 12 V supply for ACC and connect the remote
 | ESP32 / C3 / S3 | GPIO4 | GPIO5 (verify your board exposes both) |
 
 ### 3. Install and test (no programming experience required)
+
+**Upgrading from an older release:** close Arduino IDE, move any previous `AEandD NEC2 Decoder` / `Arduino Lexus XE10 Navigation Remote Library` library folders out of the sketchbook's `libraries` directory (keep a backup), then install the current ZIP and reopen Arduino IDE. Do not retain duplicate copies of `AEandD_NEC2.h` or `LexusXE10NavigationRemote.h` in the active sketchbook. Otherwise a legacy sketch may silently compile against the old library and report `UNKNOWN` for IR DISP.
 1. Install [Arduino IDE](https://www.arduino.cc/en/software) and the board core for your exact microcontroller.
 2. Download the [library ZIP](https://github.com/anyzunstudios/Arduino-LexusXE10NavigationRemoteLibrary/archive/refs/heads/main.zip). In Arduino IDE, choose **Sketch → Include Library → Add .ZIP Library**, then select the ZIP.
 3. Choose **File → Examples → Arduino Lexus XE10 Navigation Remote Library → WiredRemote** or **InfraredRemote**.
 4. Select your board and USB port, click **Upload**, and open the **Serial Monitor at 115200 baud**.
 5. Press a button. The example prints the button name once per press, such as `MENU`, `PLUS`, `ENTER` or `DISP` (IR). No arm command or HEX decoding required.
 
-For Pico/Pico 2/Zero, a precompiled UF2 can also be dragged to the RPI-RP2 or RP2350 drive after connecting the board in BOOTSEL mode; see [current firmware](extras/compiled-v0.3.0-alpha/). Use the file for your exact board and remote. Use Arduino IDE to upload if you have another MCU.
+For Pico/Pico 2/Zero, a precompiled UF2 can also be dragged to the RPI-RP2 or RP2350 drive after connecting the board in BOOTSEL mode; see [current firmware](extras/compiled-v0.3.1-alpha/). Use the file for your exact board and remote. Use Arduino IDE to upload if you have another MCU.
 
 ## Easy API
 
@@ -73,7 +75,7 @@ void loop() {
 | `Remote.RawAvailable` | A valid raw NEC frame was received during this update |
 | `Remote.RemoteRawID` / `Remote.RemoteCommandRaw` / `Remote.RemoteDataRaw` | Last valid address, command byte, and full 32-bit frame |
 
-All 18 physical button functions are accessible. `MAP` / `POS` are aliases; use `DISP` or `Display` on either remote (Arduino reserves uppercase `DISPLAY` as a macro). The name reported for IR is `POS` or `DISP`, and for wired it is `MAP` or `DISPLAY`. Each instance selects the appropriate protocol map automatically from its explicit type.
+All 18 wired and 14 IR physical button functions are accessible. Wired-only buttons remain inactive on the IR profile. `MAP` / `POS` and `DEST` / `DESTINATION` are aliases (DEST is the wired-only physical label); use `DISP` or `Display` on either remote (Arduino reserves uppercase `DISPLAY` as a macro). The name reported is `POS` for IR and `MAP` for wired; **DISP** is the physical label on both (wired D2, IR CD). Each instance selects the appropriate protocol map automatically from its explicit type.
 
 ### Two remotes on one board
 
@@ -127,10 +129,10 @@ The measured NEC2 repeats arrive about every 108 ms. A short physical press can 
 | Controller / platform | Status |
 |---|---|
 | OEM wired Lexus XE10 navigation controller (R15) | **Verified on Pico 2** — 18 buttons, extended NEC2 |
-| OEM wireless IR remote and docking base (D45) | **Bench-tested** — NEC2 confirmed; IR-specific mappings identified; complete electrical verification pending |
+| OEM wireless IR remote and docking base (D45) | **Bench-tested** — all 14 physical controls and their mapping confirmed; electrical verification pending |
 | AVR / ESP32 / RP2040 / RP2350 | Arduino AVR / RP2040 / RP2350; ESP32 source support retained, see build status |
 
-[Quick start](#quick-start) · [Wired pinout (R15)](#r15-connector--wired-navigation-controller) · [IR docking base (D45)](#d45-connector--infrared-docking-base-toyota-86825-53010) · [API](#easy-api) · [Button map](#button-map-verified-wired-controller)
+[Quick start](#quick-start) · [Wired pinout (R15)](#r15-connector--wired-navigation-controller) · [IR docking base (D45)](#d45-connector--infrared-docking-base-toyota-86825-53010) · [API](#easy-api) · [Button map](#button-map-wired-and-ir-controllers)
 
 
 ## Hardware reference
@@ -186,17 +188,9 @@ The Lexus IS200/IS300/Toyota Altezza infrared navigation remote has now been tes
 - When the remote is removed from its cradle, a separate IR receiver located at the upper-right corner of the original navigation screen (as viewed when facing the screen) receives its commands.
 - The remote has two IR emitters: one pointing forwards towards the screen, and another pointing downwards towards the docking base.
 
-**IR button differences (2027-01-01 bench test):**
+**See the [complete comparison by button name](#button-map-wired-and-ir-controllers) below.**
 
-| Command | Wired controller | IR controller |
-|---|---|---|
-| `0xCF` | MAP | POS |
-| `0xD0` | PLUS | MINUS |
-| `0xD1` | MINUS | PLUS |
-| `0xCD` | Unknown | DISP |
-| `0xD2` | DISPLAY | Unknown / not confirmed |
-
-DISP sends `80 44 CD 32` (raw `0x32CD4480`): nine valid captured frames, including eight NEC2 full-frame repeats at 107.464–107.487 ms intervals. Other wired labels are shared provisionally in the IR profile. Select the correct profile manually because both units share the same NEC address. Full electrical verification and a complete per-button IR comparison remain pending.
+IR DISP sends `80 44 CD 32` (raw `0x32CD4480`): nine valid captured frames, including eight NEC2 full-frame repeats at 107.464–107.487 ms intervals. The 14 actual IR controls are MENU, all eight joystick directions, ENTER, PLUS, MINUS, POS and DISP. DEST, BACK, OFF and INFO are wired-only controls; their codes are not mapped by the IR profile. A second DISP capture (#189–196) confirmed seven full-frame repeats at 107.463–107.494 ms. Select the correct profile manually because both units share the same NEC address. The matching wired DISP button sends `0xD2`. Full electrical verification remains pending.
 
 ### D45 connector — infrared docking base (Toyota 86825-53010)
 
@@ -216,7 +210,7 @@ The photograph shows the Toyota Altezza IR receiver/docking base (Toyota **86825
 
 For a short local connection to an RP2040/RP2350 or other MCU, the pictured harness leaves TX− disconnected and uses the common GND reference. Keep DATA and GND close together and verify the actual signal voltage. Use the level adaptation described below (D45 pin 3, not R15 pin 1) and a current-limited 12 V supply on ACC. Never connect ILL+ or ACC to a GPIO. For permanent automotive installation, use suitable transient protection and signal conditioning.
 
-Reference: *Toyota Altezza 1998–2005: service and repair manual*, Legion-Avtodata (Moscow, 2006), [printed pages 273–274](https://altezza-book.ru/Altezza.pdf#page=272), [D45/W connector and early navigation wiring, printed pages 298–299](https://altezza-book.ru/Altezza.pdf#page=297). The pinout is manual-derived and the connector/pigtail matches the pictured unit; verify electrical operation on your own hardware before applying power. IR decoding is bench-tested; the complete per-button mapping remains to be verified.
+Reference: *Toyota Altezza 1998–2005: service and repair manual*, Legion-Avtodata (Moscow, 2006), [printed pages 273–274](https://altezza-book.ru/Altezza.pdf#page=272), [D45/W connector and early navigation wiring, printed pages 298–299](https://altezza-book.ru/Altezza.pdf#page=297). The pinout is manual-derived and the connector/pigtail matches the pictured unit; verify electrical operation on your own hardware before applying power. IR decoding and the 14-control map are bench-tested; electrical verification remains pending.
 
 
 ### Service manual diagrams and terminal checks (English)
@@ -302,34 +296,45 @@ void loop() {
 
 `read` and `readLexus` consume the same queue; use one of them. `Frame` contains `kind`, `start_us`, `delta_us`, `raw`, `address`, `command`, `inverse`, `extended`, `valid`. Calls belong in setup/loop, not ISR or concurrent tasks. The low-level API uses one input. Do not mix the low-level capture API and the two-instance easy API in one sketch. A held button repeats on the wire; the library does not synthesise RELEASE events. If a direction changes, process the new valid command rather than relying solely on a repeat flag.
 
-## Button map (verified wired controller)
+## Button map (wired and IR controllers)
 
-All commands use extended address `0x4480`:
+All commands use extended address `0x4480`. Wired: 18 controls; IR: 14 controls.
 
-| Button | Command | Button | Command |
-|---|---|---|---|
-| UP | `C0` | DOWN | `C1` |
-| RIGHT | `C2` | LEFT | `C3` |
-| UP_RIGHT | `C4` | DOWN_RIGHT | `C5` |
-| UP_LEFT | `C6` | DOWN_LEFT | `C7` |
-| ENTER | `C8` | DESTINATION | `CB` |
-| BACK | `CC` | MENU | `CE` |
-| MAP | `CF` | PLUS | `D0` |
-| MINUS | `D1` | DISPLAY | `D2` |
-| OFF | `89` | INFO | `94` |
+| Button name | Wired code | IR code |
+|---|---|---|
+| MENU | `0xCE` | `0xCE` |
+| UP | `0xC0` | `0xC0` |
+| DOWN | `0xC1` | `0xC1` |
+| RIGHT | `0xC2` | `0xC2` |
+| LEFT | `0xC3` | `0xC3` |
+| UP_RIGHT | `0xC4` | `0xC4` |
+| DOWN_RIGHT | `0xC5` | `0xC5` |
+| UP_LEFT | `0xC6` | `0xC6` |
+| DOWN_LEFT | `0xC7` | `0xC7` |
+| ENTER | `0xC8` | `0xC8` |
+| PLUS | `0xD0` | `0xD1` |
+| MINUS | `0xD1` | `0xD0` |
+| MAP (wired) / POS (IR) | `0xCF` | `0xCF` |
+| DISP | `0xD2` | `0xCD` |
+| DEST | `0xCB` | — |
+| BACK | `0xCC` | — |
+| OFF | `0x89` | — |
+| INFO | `0x94` | — |
+
+— = no physical button on that remote.
 
 Holding MAP for ~9.26 s produced 87 identical `CF` frames; **no separate VOICE command observed**. A receiver may interpret a long press as Voice; this remains application behaviour, not a verified additional command. Full inverse bytes and sample-frame references are in [BUTTON_MAP.md](extras/BUTTON_MAP.md).
 
 
 ## Build and verification
 
-- **60/60 fresh example compilations**: all ten sketches on six boards (UNO, Nano, Mega 2560, Pico, Pico 2 and RP2040 Zero).
+- **36/36 fresh firmware builds** for v0.3.1-alpha: six published example applications on six boards (UNO, Nano, Mega 2560, Pico, Pico 2 and RP2040 Zero). All ten example sketches compiled on all six boards in v0.3.0-alpha.
 - **Seven host test executions passed:** original NEC parser and wired/IR maps, legacy API and header, interleaved dual inputs, independent timings, invalid/foreign frames, event semantics, aliases, joystick, raw data, overflow, timestamp rollover and electrical polarity simulation.
-- Dual remote UNO/Nano example: 1,384 bytes of global RAM (67% of 2 KB), leaving 664 bytes for stack/local variables. Single beginner sketch uses 851 bytes. Physical dual-input validation remains pending; avoid blocking operations and extra large allocations.
-- ESP32 family source support retained, but fresh v0.3.0-alpha ESP32 builds remain pending because the toolchain is unavailable on the test computer. Prior v0.2.0-alpha compiled on ESP32/C3/S3.
-- Wired physical mapping verified and IR differences bench-tested with the previous decoder. Physical testing of the new high-level API and comprehensive IR electrical checks remain pending.
+- Dual remote UNO/Nano example: 1,374 bytes of global RAM (67% of 2 KB), leaving 674 bytes for stack/local variables. Single beginner sketch uses 839 bytes. Physical dual-input validation remains pending; avoid blocking operations and extra large allocations.
+- ESP32 family source support retained, but fresh v0.3.1-alpha ESP32 builds remain pending because the toolchain is unavailable on the test computer. Prior v0.2.0-alpha compiled on ESP32/C3/S3.
+- Wired 18-button mapping and the IR 14-button physical inventory and differences confirmed in bench testing. Physical testing of the new high-level API and comprehensive IR electrical checks remain pending.
 
-[Build report](extras/BUILD_RESULTS.txt) · [Test results](extras/TEST_RESULTS.txt) · [Current firmware](extras/compiled-v0.3.0-alpha/) · [SHA-256 checksums](extras/FIRMWARE_SHA256SUMS.txt) · [Changelog](CHANGELOG.md). The older precompiled folders retain historical releases; do not use them to test the v0.3.0-alpha API.
+[Build report](extras/BUILD_RESULTS.txt) · [Test results](extras/TEST_RESULTS.txt) · [Current firmware](extras/compiled-v0.3.1-alpha/) · [SHA-256 checksums](extras/FIRMWARE_SHA256SUMS.txt) · [Changelog](CHANGELOG.md). The older precompiled folders retain historical releases; do not use them to test the v0.3.1-alpha API.
 
 ## About AE&D
 

@@ -24,5 +24,14 @@ int main() {
     assert(f.kind==Kind::FullRepeat && f.delta_us==interval && f.valid && f.command==0xCD && f.inverse==0x32);
   }
   assert(frames==14);
-  std::puts("PASS: measured MENU, NEC2 full repeat, NEC short repeat, orphan repeat, invalid command complement, nine IR DISP frames");
+  // Second real IR DISP log (#189–196): one full + seven full repeats.
+  d.reset(); pulse(1,50000); disp();
+  assert(f.raw==0x32CD4480u && f.valid && f.kind==Kind::Full);
+  const uint32_t intervals2[]={107494,107465,107463,107491,107465,107492,107465};
+  for (uint32_t interval:intervals2) {
+    pulse(1,f.start_us+interval-t);disp();
+    assert(f.kind==Kind::FullRepeat && f.delta_us==interval && f.valid && f.raw==0x32CD4480u);
+  }
+  assert(frames==22);
+  std::puts("PASS: measured MENU, NEC2 full repeat, NEC short repeat, orphan repeat, invalid command complement, 17 IR DISP frames across two captures");
 }

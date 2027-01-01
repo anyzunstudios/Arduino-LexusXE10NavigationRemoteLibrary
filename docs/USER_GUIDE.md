@@ -1,10 +1,10 @@
 # Arduino Lexus XE10 Navigation Remote Library — User Manual
 
-**Version 0.3.0-alpha | AE&D — Anyzun Electronics & Development**
+**Version 0.3.1-alpha | AE&D — Anyzun Electronics & Development**
 
 [GitHub Wiki](https://github.com/anyzunstudios/Arduino-LexusXE10NavigationRemoteLibrary/wiki) · [Repository](https://github.com/anyzunstudios/Arduino-LexusXE10NavigationRemoteLibrary)
 
-This manual takes you from connecting your original Lexus navigation remote to building your own Arduino project. You do not need to know about NEC2, binary data or hexadecimal numbers to use the easy API.
+This manual takes you from connecting your original Lexus navigation remote to building your own Arduino project. You do not need to know about NEC2, binary data or hexadecimal numbers to use the easy API. Physical testing with remote units from the US, European and Japanese markets has been reported; this is not a claim that every model-year combination has been tested.
 
 ## Contents
 1. [What you need](#1-what-you-need)
@@ -90,6 +90,8 @@ Use pins with external interrupt capability. Pico ground can be physical pin 8 o
 
 ## 3. Install the library and run your first test
 
+**Upgrading from an older release:** close Arduino IDE, move any previous `AEandD NEC2 Decoder` / `Arduino Lexus XE10 Navigation Remote Library` library folders out of the sketchbook's `libraries` directory (keep a backup), then install the current ZIP and reopen Arduino IDE. Do not retain duplicate copies of `AEandD_NEC2.h` or `LexusXE10NavigationRemote.h` in the active sketchbook. Otherwise a legacy sketch may silently compile against the old library and report `UNKNOWN` for IR DISP.
+
 1. Install [Arduino IDE](https://www.arduino.cc/en/software).
 2. In Boards Manager, install Arduino AVR Boards, Arduino-Pico (Earle Philhower) for Pico/RP2040/RP2350, or Espressif ESP32 for your specific board.
 3. Get the [main ZIP](https://github.com/anyzunstudios/Arduino-LexusXE10NavigationRemoteLibrary/archive/refs/heads/main.zip).
@@ -98,7 +100,7 @@ Use pins with external interrupt capability. Pico ground can be physical pin 8 o
 6. Select Tools → Board and Port, then click Upload.
 7. Open Serial Monitor at 115200 baud. Press buttons; the example prints one name per press, with the correct physical profile. ESP32-C3/S3 native USB may require USB CDC On Boot depending on the board.
 
-For supported Pico boards, the [precompiled UF2 files](https://github.com/anyzunstudios/Arduino-LexusXE10NavigationRemoteLibrary/tree/main/extras/compiled-v0.3.0-alpha) let you skip compilation: hold BOOTSEL while connecting USB; release BOOTSEL and copy the matching UF2 to the boot drive. Reconnect or open the serial port that appears. Never flash the wrong board's file.
+For supported Pico boards, the [precompiled UF2 files](https://github.com/anyzunstudios/Arduino-LexusXE10NavigationRemoteLibrary/tree/main/extras/compiled-v0.3.1-alpha) let you skip compilation: hold BOOTSEL while connecting USB; release BOOTSEL and copy the matching UF2 to the boot drive. Reconnect or open the serial port that appears. Never flash the wrong board's file.
 
 ### Minimal custom sketch
 ```cpp
@@ -249,7 +251,7 @@ Example: IR DISP `ID=0x4480 CMD=0xCD RAW=0x32CD4480`. The full raw word is in NE
 | `LexusRemoteDefaultPin` / `LexusRemoteSecondPin` | Board-dependent suggested input pins. |
 
 ### Button members
-`MENU`, `MAP` / `POS`, `DESTINATION`, `UP`, `DOWN`, `RIGHT`, `LEFT`, `UP_RIGHT`, `DOWN_RIGHT`, `UP_LEFT`, `DOWN_LEFT`, `ENTER`, `PLUS`, `MINUS`, `BACK`, `OFF`, `DISP` / `Display`, `INFO`. Uppercase `DISPLAY` conflicts with an Arduino core macro, so use `DISP` for both profiles. All state members are intended to be read only.
+`MENU`, `MAP` / `POS`, `DEST` / `DESTINATION`, `UP`, `DOWN`, `RIGHT`, `LEFT`, `UP_RIGHT`, `DOWN_RIGHT`, `UP_LEFT`, `DOWN_LEFT`, `ENTER`, `PLUS`, `MINUS`, `BACK`, `OFF`, `DISP` / `Display`, `INFO`. DEST is the wired-only physical label; DESTINATION is retained as a code alias. Uppercase `DISPLAY` conflicts with an Arduino core macro, so use `DISP` for both profiles. All state members are intended to be read only.
 
 | Per-button property | Meaning |
 |---|---|
@@ -265,7 +267,7 @@ Example: IR DISP `ID=0x4480 CMD=0xCD RAW=0x32CD4480`. The full raw word is in NE
 | AnyPressed | At least one button pressed |
 | AnyHeld | At least one button held |
 | AnyJustPressed / AnyJustHeld / AnyJustReleased | Any corresponding event during the current update |
-| LastButtonName | Last mapped button's profile-specific name, including POS and DISP for IR |
+| LastButtonName | Last mapped button name (POS for IR, MAP for wired; DISP for both) |
 | Joystick.X / Joystick.Y | Active direction, each −1, 0 or +1 |
 | RawAvailable | New valid raw data during current update |
 | RemoteRawID | Last valid NEC address (16-bit; extended address 0x4480 for these remotes) |
@@ -289,20 +291,27 @@ Multiple transitions can occur within one update: individual button event flags 
 
 Common extended NEC2 address `0x4480`; active-low idle-high signal; nominal measured 8.923 ms header mark, 4.463 ms space, 558 µs bit marks, about 558 µs zero space and 1674 µs one space. Command inverse byte must complement the command. Typical full-frame repeats occur at roughly 108 ms. See [button evidence](https://github.com/anyzunstudios/Arduino-LexusXE10NavigationRemoteLibrary/blob/main/extras/BUTTON_MAP.md).
 
-| Command | Wired | IR |
+| Button name | Wired code | IR code |
 |---|---|---|
-| C0/C1/C2/C3 | UP/DOWN/RIGHT/LEFT | Same |
-| C4/C5/C6/C7 | UP_RIGHT/DOWN_RIGHT/UP_LEFT/DOWN_LEFT | Same |
-| C8 | ENTER | ENTER |
-| CB | DESTINATION | DESTINATION |
-| CC | BACK | BACK |
-| CD | Unknown | DISP |
-| CE | MENU | MENU |
-| CF | MAP | POS |
-| D0 | PLUS | MINUS |
-| D1 | MINUS | PLUS |
-| D2 | DISPLAY | Unknown / not confirmed |
-| 89 | OFF | OFF |
-| 94 | INFO | INFO |
+| MENU | `0xCE` | `0xCE` |
+| UP | `0xC0` | `0xC0` |
+| DOWN | `0xC1` | `0xC1` |
+| RIGHT | `0xC2` | `0xC2` |
+| LEFT | `0xC3` | `0xC3` |
+| UP_RIGHT | `0xC4` | `0xC4` |
+| DOWN_RIGHT | `0xC5` | `0xC5` |
+| UP_LEFT | `0xC6` | `0xC6` |
+| DOWN_LEFT | `0xC7` | `0xC7` |
+| ENTER | `0xC8` | `0xC8` |
+| PLUS | `0xD0` | `0xD1` |
+| MINUS | `0xD1` | `0xD0` |
+| MAP (wired) / POS (IR) | `0xCF` | `0xCF` |
+| DISP | `0xD2` | `0xCD` |
+| DEST | `0xCB` | — |
+| BACK | `0xCC` | — |
+| OFF | `0x89` | — |
+| INFO | `0x94` | — |
 
-Wired mapping physically verified; IR differences bench-tested, remaining shared labels provisional pending exhaustive button-by-button confirmation. IR electrical levels must be scoped. The manual and wiring references are in the [README](https://github.com/anyzunstudios/Arduino-LexusXE10NavigationRemoteLibrary). The old UART version is preserved on OLD-Version as historical reference. 
+— = no physical button on that remote.
+
+The wired remote has 18 physical controls. The IR handset has 14 confirmed controls: MENU, eight joystick directions, ENTER, PLUS, MINUS, POS, and DISP. DEST, BACK, OFF and INFO are not present on the IR handset. DISP is physically labelled DISP on both: D2 for wired and CD for IR. These wired-only button states will remain inactive in the IR profile. IR electrical levels must still be scoped. The manual and wiring references are in the [README](https://github.com/anyzunstudios/Arduino-LexusXE10NavigationRemoteLibrary). The old UART version is preserved on OLD-Version as historical reference. 
