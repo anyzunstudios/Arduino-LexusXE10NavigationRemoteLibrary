@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.4.0-alpha
+- Introduce Complete (existing LexusRemote) and Lite (LexusRemoteLite) profiles in a single library, sharing the capture slots, NEC2 parser, button mapping and compact state engine.
+- Typed one-byte RemoteButton IDs, LastButton, getPressed/getHeld/getReleased/getJustPressed/getJustHeld and isPressed/isHeld/isReleased/isJustPressed/isJustHeld.
+- Complete adds name-based queries and Button snapshots; existing named state properties, aliases, timing, raw data and legacy NEC API remain compatible. Lite supports direct switch-case constants such as case Remote.MINUS.
+- Add CompleteQueries, LiteSwitch, LiteTwoRemotes and MixedProfiles examples, mixed-profile regressions and equivalent RAM/flash benchmark sketches.
+- Document profiles and APIs in English. Preserve hardware pinouts, regional photographs, manual images and previous firmware folders.
+
 ## v0.3.2-alpha
 - Bench confirmation: Japanese-market units transmit the same commands as their EU/US equivalents; only the physical labels differ. Wired TV=OFF (0x89).
 - Add Japanese-label English aliases: TV, CURRENT_POSITION, CONFIRM, RETURN, INFORMATION, SCREEN, PICTURE_QUALITY_OFF, DETAIL and WIDE. DETAIL/WIDE follow the physical profile's zoom controls; original PLUS/MINUS names and canonical serial output remain unchanged.

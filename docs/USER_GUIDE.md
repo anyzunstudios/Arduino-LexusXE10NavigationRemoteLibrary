@@ -1,6 +1,6 @@
 # Arduino Lexus XE10 Navigation Remote Library — User Manual
 
-**Version 0.3.2-alpha | AE&D — Anyzun Electronics & Development**
+**Version 0.4.0-alpha | AE&D — Anyzun Electronics & Development**
 
 [GitHub Wiki](https://github.com/anyzunstudios/Arduino-LexusXE10NavigationRemoteLibrary/wiki) · [Repository](https://github.com/anyzunstudios/Arduino-LexusXE10NavigationRemoteLibrary)
 
@@ -9,7 +9,7 @@ This manual takes you from connecting your original Lexus navigation remote to b
 ## Contents
 1. [What you need](#1-what-you-need)
 2. [Identify and wire the remote](#2-identify-and-wire-the-remote)
-3. [Install the library and run your first test](#3-install-the-library-and-run-your-first-test)
+3. [Install the library and run your first test](#3-install-the-library-and-run-your-first-test) · [Choose Complete or Lite](#choose-your-api-complete-or-lite)
 4. [Button states and timing](#4-button-states-and-timing)
 5. [Two remotes on one board](#5-two-remotes-on-one-board)
 6. [Joystick and example projects](#6-joystick-and-example-projects)
@@ -21,7 +21,7 @@ This manual takes you from connecting your original Lexus navigation remote to b
 ## 1. What you need
 
 - A wired Lexus navigation controller (R15) or an IR navigation remote and its docking base (D45).
-- An Arduino-compatible board: classic UNO/Nano/Mega, Raspberry Pi Pico/Pico 2/RP2040 Zero or ESP32-family board.
+- An Arduino-compatible board: classic UNO/Nano/Mega, Raspberry Pi Pico/Pico 2/RP2040 Zero/RP2350 Zero or ESP32-family board.
 - A regulated, fused/current-limited 12 V supply for the remote, separate MCU power (e.g. USB), jumper wires and a multimeter.
 - For a 3.3 V MCU, suitable 5 V-to-3.3 V signal conditioning. A 1 kΩ + 2 kΩ resistor divider may be used for a controlled bench experiment, but an appropriate logic buffer or more divider margin is safer when the input limit is 3.3 V.
 - Arduino IDE, a USB data cable and the board core for your board.
@@ -122,7 +122,7 @@ Use pins with external interrupt capability. Pico ground can be physical pin 8 o
 6. Select Tools → Board and Port, then click Upload.
 7. Open Serial Monitor at 115200 baud. Press buttons; the example prints one name per press, with the correct physical profile. ESP32-C3/S3 native USB may require USB CDC On Boot depending on the board.
 
-For supported Pico boards, the [precompiled UF2 files](https://github.com/anyzunstudios/Arduino-LexusXE10NavigationRemoteLibrary/tree/main/extras/compiled-v0.3.2-alpha) let you skip compilation: hold BOOTSEL while connecting USB; release BOOTSEL and copy the matching UF2 to the boot drive. Reconnect or open the serial port that appears. Never flash the wrong board's file.
+For supported Pico boards, the [precompiled UF2 files](https://github.com/anyzunstudios/Arduino-LexusXE10NavigationRemoteLibrary/tree/main/extras/compiled-v0.4.0-alpha) let you skip compilation: hold BOOTSEL while connecting USB; release BOOTSEL and copy the matching UF2 to the boot drive. Reconnect or open the serial port that appears. Never flash the wrong board's file.
 
 ### Minimal custom sketch
 ```cpp
@@ -140,6 +140,97 @@ void loop() {
 }
 ```
 Change `RemoteTypeWired` to `RemoteTypeIR` for the IR base. Both use the same address; the library cannot reliably infer the physical controller. `Remote.begin(4, RemoteTypeIR)` uses GPIO 4 explicitly; change the pin for your board.
+
+## Choose your API: Complete or Lite
+
+**One library, two profiles.** Both use the same receive-only NEC2 engine, physical button maps, timers, joystick and raw frame support. No extra library, board settings or configuration files are required. The original Complete API remains the default.
+
+```cpp
+#include <LexusXE10NavigationRemote.h>
+
+LexusRemote Remote;      // Complete: recommended for beginners
+// LexusRemoteLite Remote; // Lite: choose this instead for a smaller firmware
+```
+
+| Feature | Complete (`LexusRemote`) | Lite (`LexusRemoteLite`) |
+|---|---|---|
+| Wired / IR maps and Japanese aliases | Yes | Yes |
+| Two independent remotes (total, including mixed profiles) | Yes | Yes |
+| Timing, raw data, joystick, any-button events | Yes | Yes |
+| Typed button queries and getters | Yes | Yes |
+| `Remote.MENU.Pressed` and other named state objects | Yes | No |
+| `Remote.Button("MENU")`, text queries and `LastButtonName` | Yes | No |
+| `case Remote.MENU:` in a switch | Use `RemoteButton::MENU` instead | Yes |
+
+For existing sketches, no changes are needed. Lite stores one active button, its confirmed duration and compact independent event masks; it does not allocate per-button state objects, text lookup tables or name strings. The new Complete string lookup uses flash-resident literals on AVR; the legacy LastButtonName pointer retains its original RAM-string compatibility. Both profiles share two capture slots. A mixed installation can use `LexusRemote Wired;` and `LexusRemoteLite IR;` on separate input pins.
+
+### Complete: simple, natural button queries
+
+```cpp
+Remote.update();
+if (Remote.MENU.Pressed) { /* Menu is down */ }
+if (Remote.isPressed(Remote.MENU)) { /* Same state */ }
+if (Remote.isPressed("MENU")) { /* Same state by name */ }
+if (Remote.isHeld(Remote.MAP)) { /* Long press is confirmed */ }
+if (Remote.isReleased("MINUS")) { /* Released on this update */ }
+
+if (Remote.Button("MINUS").Held) { /* Text lookup */ }
+if (Remote.Button(Remote.MINUS).Held) { /* Named-state lookup */ }
+```
+
+Text names are case-sensitive (use the documented uppercase labels). An unknown or null name returns an inactive snapshot, not an error or another button. `Button(...)` returns a state snapshot by value; it is not a writable reference. The Complete profile also accepts `RemoteButton::MENU` in every query. `Button(Remote.MENU)` reads that local named snapshot; use the members of the same remote instance.
+
+### Lite: compact identifiers and switch cases
+
+```cpp
+LexusRemoteLite Remote;
+
+void setup() {
+  Remote.begin(LexusRemoteDefaultPin, RemoteTypeWired);
+  Remote.setTiming(0, 400, 180);
+}
+
+void loop() {
+  Remote.update();
+
+  switch (Remote.getJustPressed()) {
+    case Remote.MENU: /* Open menu once */ break;
+    case Remote.MAP:  /* Open map once */ break;
+    default: break;
+  }
+
+  switch (Remote.getHeld()) {
+    case Remote.MINUS: /* Zoom out at your own repeat cadence */ break;
+    case Remote.PLUS:  /* Zoom in at your own repeat cadence */ break;
+    default: break;
+  }
+
+  if (Remote.isReleased(Remote.MAP)) { /* Stop map action */ }
+}
+```
+
+The short Lite labels are compile-time constants of the one-byte `RemoteButton` enum. No string comparison is needed. Complete's `Remote.MENU` is a state object, so use `case RemoteButton::MENU:` in Complete. The enum syntax works on both profiles. Explicit `RemoteButton::` is optional in Lite. For profile-independent zoom semantics, query `Remote.DETAIL` / `Remote.WIDE` (or `RemoteButton::DETAIL` / `RemoteButton::WIDE`); the IR and wired physical PLUS/MINUS codes are reversed.
+
+### New functions shared by both profiles
+
+| Method or property | Meaning |
+|---|---|
+| `getPressed()` | Current confirmed pressed button, including when held; otherwise NONE |
+| `getHeld()` | Current confirmed held button; otherwise NONE |
+| `getReleased()` | Most recent released button in this update; otherwise NONE |
+| `getJustPressed()` | Most recent new press in this update; otherwise NONE |
+| `getJustHeld()` | Most recent held transition in this update; otherwise NONE |
+| `isPressed(button)` / `isHeld(button)` | Continuous state for the requested button |
+| `isReleased(button)` | Release event for the requested button, one update only |
+| `isJustPressed(button)` / `isJustHeld(button)` | New press / first confirmed hold, one update only |
+| `Button(button)` | Snapshot: Pressed, Held, PressedMs, JustPressed, JustHeld, JustReleased |
+| `LastButton` | Last valid mapped button ID, retained after release; reset by begin/end |
+
+Getters return `RemoteButton::NONE` (also `Remote.NONE` in Lite) when no relevant state/event exists. Returned IDs use canonical names: MAP/POS and OFF/TV have the same IDs; DETAIL/WIDE resolve to the physical PLUS or MINUS of the selected profile when queried. These IDs are **not NEC command bytes**; use `RemoteCommandRaw` for the actual wire code.
+
+`getHeld()` and `getPressed()` stay active between valid repeat frames, so a switch on either method runs on every loop iteration. Use one-update getters for single actions, or implement an application-specific repeat timer for volume/zoom. A release is inferred using the configured timeout; `isReleased()` is an event, not the inverse of `isPressed()`. Individual event masks preserve all distinct button events in a single update; getters return the most recent matching event only. Call `update()` frequently.
+
+See [CompleteQueries](../examples/CompleteQueries/), [LiteSwitch](../examples/LiteSwitch/), [LiteTwoRemotes](../examples/LiteTwoRemotes/) and [MixedProfiles](../examples/MixedProfiles/).
 
 ## 4. Button states and timing
 
@@ -325,7 +416,8 @@ See [JapaneseAliases](https://github.com/anyzunstudios/Arduino-LexusXE10Navigati
 | AnyPressed | At least one button pressed |
 | AnyHeld | At least one button held |
 | AnyJustPressed / AnyJustHeld / AnyJustReleased | Any corresponding event during the current update |
-| LastButtonName | Last mapped button name (POS for IR, MAP for wired; DISP for both) |
+| LastButtonName (Complete only) | Last mapped button name (POS for IR, MAP for wired; DISP for both) |
+| LastButton (both profiles) | Last mapped one-byte button ID; use typed getters for current state |
 | Joystick.X / Joystick.Y | Active direction, each −1, 0 or +1 |
 | RawAvailable | New valid raw data during current update |
 | RemoteRawID | Last valid NEC address (16-bit; extended address 0x4480 for these remotes) |

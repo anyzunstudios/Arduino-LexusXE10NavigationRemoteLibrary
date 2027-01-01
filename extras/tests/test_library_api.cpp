@@ -43,8 +43,8 @@ int main() {
   send(0x30CE4480u); // Bad complement.
   send(0x00FF4480u); // Valid complement, unknown command.
   assert(count==1);
-  // Don't drain; exceed AVR-sized ring and verify capture recovers cleanly.
-  for(int i=0;i<80;++i) edge(!level,558,false);
+  // Don't drain; exceed both platform ring sizes and verify capture recovers cleanly.
+  for(int i=0;i<160;++i) edge(!level,558,false);
   assert(!read(frame) && takeDropped()>0 && takeDropped()==0);
   if(!level) edge(1,558,true);
   send(0x30CF4480u);

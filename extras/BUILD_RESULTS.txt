@@ -1,173 +1,401 @@
-Arduino Lexus XE10 Navigation Remote Library v0.3.2-alpha
-2027-01-01 — Japanese regional button aliases
+Arduino Lexus XE10 Navigation Remote Library v0.4.0-alpha
+2027-01-02 — Complete/Lite profiles and typed queries
 Arduino AVR Boards 1.8.8; Arduino-Pico 6.3.2
-42/42 fresh builds: seven precompiled examples on six targets; 63 HEX/BIN/UF2 files. Additional examples remain source-only. Fresh ESP32/C3/S3 builds pending.
-UNO/Nano TwoRemotes: 1438/2048 bytes static RAM, 610 bytes left. WiredRemote: 871 bytes.
+95/95 successful compilations: 81 examples + 14 size benchmarks on 7 boards. 125 firmware artifacts.
+All 15 examples on UNO; 11 selected examples on each other board.
+ESP32/C3/S3 actual toolchain builds pending; simulated conditional branches tested separately.
+No physical hardware test of this release.
 
-mega2560/AllFunctions.log
-Sketch uses 9346 bytes (3%) of program storage space. Maximum is 253952 bytes.
-Global variables use 885 bytes (10%) of dynamic memory, leaving 7307 bytes for local variables. Maximum is 8192 bytes.
+| Board | Complete flash | Lite flash | Complete global RAM | Lite global RAM | RAM saved |
+|---|---:|---:|---:|---:|---:|
+| uno | 6,284 B | 4,812 B | 715 B | 405 B | 310 B |
+| nano | 6,284 B | 4,812 B | 715 B | 405 B | 310 B |
+| mega2560 | 7,844 B | 6,298 B | 727 B | 417 B | 310 B |
+| pico | 59,012 B | 57,772 B | 10,128 B | 9,844 B | 284 B |
+| pico2 | 55,872 B | 54,728 B | 10,896 B | 10,612 B | 284 B |
+| rp2040_zero | 59,012 B | 57,780 B | 10,128 B | 9,844 B | 284 B |
+| rp2350_zero | 55,880 B | 54,728 B | 10,896 B | 10,612 B | 284 B |
 
-mega2560/InfraredRemote.log
-Sketch uses 8082 bytes (3%) of program storage space. Maximum is 253952 bytes.
-Global variables use 883 bytes (10%) of dynamic memory, leaving 7309 bytes for local variables. Maximum is 8192 bytes.
+UNO AVR ELF .data inspection: Complete includes canonical button-name strings; Lite contains only 4 bytes of initialized core data and no button-name table. Complete retains legacy LastButtonName compatibility; new AVR name lookups store literals in program flash.
 
-mega2560/JapaneseAliases.log
-Sketch uses 8396 bytes (3%) of program storage space. Maximum is 253952 bytes.
-Global variables use 883 bytes (10%) of dynamic memory, leaving 7309 bytes for local variables. Maximum is 8192 bytes.
+Build logs:
 
-mega2560/LexusRemoteDecoder.log
-Sketch uses 7084 bytes (2%) of program storage space. Maximum is 253952 bytes.
-Global variables use 941 bytes (11%) of dynamic memory, leaving 7251 bytes for local variables. Maximum is 8192 bytes.
+uno/AllFunctions
+Sketch uses 8584 bytes (26%) of program storage space. Maximum is 32256 bytes.
+Global variables use 895 bytes (43%) of dynamic memory, leaving 1153 bytes for local variables. Maximum is 2048 bytes.
 
-mega2560/NEC2Decoder.log
-Sketch uses 6532 bytes (2%) of program storage space. Maximum is 253952 bytes.
-Global variables use 832 bytes (10%) of dynamic memory, leaving 7360 bytes for local variables. Maximum is 8192 bytes.
+uno/ButtonTiming
+Sketch uses 7468 bytes (23%) of program storage space. Maximum is 32256 bytes.
+Global variables use 893 bytes (43%) of dynamic memory, leaving 1155 bytes for local variables. Maximum is 2048 bytes.
 
-mega2560/TwoRemotes.log
-Sketch uses 8634 bytes (3%) of program storage space. Maximum is 253952 bytes.
-Global variables use 1450 bytes (17%) of dynamic memory, leaving 6742 bytes for local variables. Maximum is 8192 bytes.
+uno/CompleteQueries
+Sketch uses 8652 bytes (26%) of program storage space. Maximum is 32256 bytes.
+Global variables use 893 bytes (43%) of dynamic memory, leaving 1155 bytes for local variables. Maximum is 2048 bytes.
 
-mega2560/WiredRemote.log
-Sketch uses 8080 bytes (3%) of program storage space. Maximum is 253952 bytes.
-Global variables use 883 bytes (10%) of dynamic memory, leaving 7309 bytes for local variables. Maximum is 8192 bytes.
+uno/ControlLED
+Sketch uses 7360 bytes (22%) of program storage space. Maximum is 32256 bytes.
+Global variables use 893 bytes (43%) of dynamic memory, leaving 1155 bytes for local variables. Maximum is 2048 bytes.
 
-nano/AllFunctions.log
-Sketch uses 7622 bytes (24%) of program storage space. Maximum is 30720 bytes.
-Global variables use 873 bytes (42%) of dynamic memory, leaving 1175 bytes for local variables. Maximum is 2048 bytes.
+uno/InfraredRemote
+Sketch uses 7310 bytes (22%) of program storage space. Maximum is 32256 bytes.
+Global variables use 893 bytes (43%) of dynamic memory, leaving 1155 bytes for local variables. Maximum is 2048 bytes.
 
-nano/InfraredRemote.log
-Sketch uses 6352 bytes (20%) of program storage space. Maximum is 30720 bytes.
-Global variables use 871 bytes (42%) of dynamic memory, leaving 1177 bytes for local variables. Maximum is 2048 bytes.
+uno/JapaneseAliases
+Sketch uses 7624 bytes (23%) of program storage space. Maximum is 32256 bytes.
+Global variables use 893 bytes (43%) of dynamic memory, leaving 1155 bytes for local variables. Maximum is 2048 bytes.
 
-nano/JapaneseAliases.log
-Sketch uses 6672 bytes (21%) of program storage space. Maximum is 30720 bytes.
-Global variables use 871 bytes (42%) of dynamic memory, leaving 1177 bytes for local variables. Maximum is 2048 bytes.
+uno/JoystickAxes
+Sketch uses 7634 bytes (23%) of program storage space. Maximum is 32256 bytes.
+Global variables use 895 bytes (43%) of dynamic memory, leaving 1153 bytes for local variables. Maximum is 2048 bytes.
 
-nano/LexusRemoteDecoder.log
-Sketch uses 5728 bytes (18%) of program storage space. Maximum is 30720 bytes.
-Global variables use 929 bytes (45%) of dynamic memory, leaving 1119 bytes for local variables. Maximum is 2048 bytes.
-
-nano/NEC2Decoder.log
-Sketch uses 5176 bytes (16%) of program storage space. Maximum is 30720 bytes.
-Global variables use 820 bytes (40%) of dynamic memory, leaving 1228 bytes for local variables. Maximum is 2048 bytes.
-
-nano/TwoRemotes.log
-Sketch uses 6896 bytes (22%) of program storage space. Maximum is 30720 bytes.
-Global variables use 1438 bytes (70%) of dynamic memory, leaving 610 bytes for local variables. Maximum is 2048 bytes.
-
-nano/WiredRemote.log
-Sketch uses 6350 bytes (20%) of program storage space. Maximum is 30720 bytes.
-Global variables use 871 bytes (42%) of dynamic memory, leaving 1177 bytes for local variables. Maximum is 2048 bytes.
-
-pico/AllFunctions.log
-Sketch uses 59796 bytes (2%) of program storage space. Maximum is 2093056 bytes.
-Global variables use 10104 bytes (3%) of dynamic memory, leaving 252040 bytes for local variables. Maximum is 262144 bytes.
-
-pico/InfraredRemote.log
-Sketch uses 58548 bytes (2%) of program storage space. Maximum is 2093056 bytes.
-Global variables use 10104 bytes (3%) of dynamic memory, leaving 252040 bytes for local variables. Maximum is 262144 bytes.
-
-pico/JapaneseAliases.log
-Sketch uses 58892 bytes (2%) of program storage space. Maximum is 2093056 bytes.
-Global variables use 10104 bytes (3%) of dynamic memory, leaving 252040 bytes for local variables. Maximum is 262144 bytes.
-
-pico/LexusRemoteDecoder.log
-Sketch uses 58544 bytes (2%) of program storage space. Maximum is 2093056 bytes.
-Global variables use 10796 bytes (4%) of dynamic memory, leaving 251348 bytes for local variables. Maximum is 262144 bytes.
-
-pico/NEC2Decoder.log
-Sketch uses 57808 bytes (2%) of program storage space. Maximum is 2093056 bytes.
-Global variables use 10776 bytes (4%) of dynamic memory, leaving 251368 bytes for local variables. Maximum is 262144 bytes.
-
-pico/TwoRemotes.log
-Sketch uses 58716 bytes (2%) of program storage space. Maximum is 2093056 bytes.
-Global variables use 10996 bytes (4%) of dynamic memory, leaving 251148 bytes for local variables. Maximum is 262144 bytes.
-
-pico/WiredRemote.log
-Sketch uses 58548 bytes (2%) of program storage space. Maximum is 2093056 bytes.
-Global variables use 10104 bytes (3%) of dynamic memory, leaving 252040 bytes for local variables. Maximum is 262144 bytes.
-
-pico2/AllFunctions.log
-Sketch uses 56592 bytes (1%) of program storage space. Maximum is 4186112 bytes.
-Global variables use 10872 bytes (2%) of dynamic memory, leaving 513416 bytes for local variables. Maximum is 524288 bytes.
-
-pico2/InfraredRemote.log
-Sketch uses 55504 bytes (1%) of program storage space. Maximum is 4186112 bytes.
-Global variables use 10872 bytes (2%) of dynamic memory, leaving 513416 bytes for local variables. Maximum is 524288 bytes.
-
-pico2/JapaneseAliases.log
-Sketch uses 55816 bytes (1%) of program storage space. Maximum is 4186112 bytes.
-Global variables use 10872 bytes (2%) of dynamic memory, leaving 513416 bytes for local variables. Maximum is 524288 bytes.
-
-pico2/LexusRemoteDecoder.log
-Sketch uses 55596 bytes (1%) of program storage space. Maximum is 4186112 bytes.
-Global variables use 11564 bytes (2%) of dynamic memory, leaving 512724 bytes for local variables. Maximum is 524288 bytes.
-
-pico2/NEC2Decoder.log
-Sketch uses 54828 bytes (1%) of program storage space. Maximum is 4186112 bytes.
-Global variables use 11560 bytes (2%) of dynamic memory, leaving 512728 bytes for local variables. Maximum is 524288 bytes.
-
-pico2/TwoRemotes.log
-Sketch uses 55768 bytes (1%) of program storage space. Maximum is 4186112 bytes.
-Global variables use 11764 bytes (2%) of dynamic memory, leaving 512524 bytes for local variables. Maximum is 524288 bytes.
-
-pico2/WiredRemote.log
-Sketch uses 55504 bytes (1%) of program storage space. Maximum is 4186112 bytes.
-Global variables use 10872 bytes (2%) of dynamic memory, leaving 513416 bytes for local variables. Maximum is 524288 bytes.
-
-rp2040_zero/AllFunctions.log
-Sketch uses 59804 bytes (2%) of program storage space. Maximum is 2093056 bytes.
-Global variables use 10104 bytes (3%) of dynamic memory, leaving 252040 bytes for local variables. Maximum is 262144 bytes.
-
-rp2040_zero/InfraredRemote.log
-Sketch uses 58556 bytes (2%) of program storage space. Maximum is 2093056 bytes.
-Global variables use 10104 bytes (3%) of dynamic memory, leaving 252040 bytes for local variables. Maximum is 262144 bytes.
-
-rp2040_zero/JapaneseAliases.log
-Sketch uses 58892 bytes (2%) of program storage space. Maximum is 2093056 bytes.
-Global variables use 10104 bytes (3%) of dynamic memory, leaving 252040 bytes for local variables. Maximum is 262144 bytes.
-
-rp2040_zero/LexusRemoteDecoder.log
-Sketch uses 58544 bytes (2%) of program storage space. Maximum is 2093056 bytes.
-Global variables use 10796 bytes (4%) of dynamic memory, leaving 251348 bytes for local variables. Maximum is 262144 bytes.
-
-rp2040_zero/NEC2Decoder.log
-Sketch uses 57816 bytes (2%) of program storage space. Maximum is 2093056 bytes.
-Global variables use 10776 bytes (4%) of dynamic memory, leaving 251368 bytes for local variables. Maximum is 262144 bytes.
-
-rp2040_zero/TwoRemotes.log
-Sketch uses 58724 bytes (2%) of program storage space. Maximum is 2093056 bytes.
-Global variables use 10996 bytes (4%) of dynamic memory, leaving 251148 bytes for local variables. Maximum is 262144 bytes.
-
-rp2040_zero/WiredRemote.log
-Sketch uses 58556 bytes (2%) of program storage space. Maximum is 2093056 bytes.
-Global variables use 10104 bytes (3%) of dynamic memory, leaving 252040 bytes for local variables. Maximum is 262144 bytes.
-
-uno/AllFunctions.log
-Sketch uses 7622 bytes (23%) of program storage space. Maximum is 32256 bytes.
-Global variables use 873 bytes (42%) of dynamic memory, leaving 1175 bytes for local variables. Maximum is 2048 bytes.
-
-uno/InfraredRemote.log
-Sketch uses 6352 bytes (19%) of program storage space. Maximum is 32256 bytes.
-Global variables use 871 bytes (42%) of dynamic memory, leaving 1177 bytes for local variables. Maximum is 2048 bytes.
-
-uno/JapaneseAliases.log
-Sketch uses 6672 bytes (20%) of program storage space. Maximum is 32256 bytes.
-Global variables use 871 bytes (42%) of dynamic memory, leaving 1177 bytes for local variables. Maximum is 2048 bytes.
-
-uno/LexusRemoteDecoder.log
+uno/LexusRemoteDecoder
 Sketch uses 5728 bytes (17%) of program storage space. Maximum is 32256 bytes.
 Global variables use 929 bytes (45%) of dynamic memory, leaving 1119 bytes for local variables. Maximum is 2048 bytes.
 
-uno/NEC2Decoder.log
+uno/LiteSwitch
+Sketch uses 6414 bytes (19%) of program storage space. Maximum is 32256 bytes.
+Global variables use 583 bytes (28%) of dynamic memory, leaving 1465 bytes for local variables. Maximum is 2048 bytes.
+
+uno/LiteTwoRemotes
+Sketch uses 6524 bytes (20%) of program storage space. Maximum is 32256 bytes.
+Global variables use 970 bytes (47%) of dynamic memory, leaving 1078 bytes for local variables. Maximum is 2048 bytes.
+
+uno/MixedProfiles
+Sketch uses 9226 bytes (28%) of program storage space. Maximum is 32256 bytes.
+Global variables use 1280 bytes (62%) of dynamic memory, leaving 768 bytes for local variables. Maximum is 2048 bytes.
+
+uno/NEC2Decoder
 Sketch uses 5176 bytes (16%) of program storage space. Maximum is 32256 bytes.
 Global variables use 820 bytes (40%) of dynamic memory, leaving 1228 bytes for local variables. Maximum is 2048 bytes.
 
-uno/TwoRemotes.log
-Sketch uses 6896 bytes (21%) of program storage space. Maximum is 32256 bytes.
-Global variables use 1438 bytes (70%) of dynamic memory, leaving 610 bytes for local variables. Maximum is 2048 bytes.
+uno/RawData
+Sketch uses 7612 bytes (23%) of program storage space. Maximum is 32256 bytes.
+Global variables use 893 bytes (43%) of dynamic memory, leaving 1155 bytes for local variables. Maximum is 2048 bytes.
 
-uno/WiredRemote.log
-Sketch uses 6350 bytes (19%) of program storage space. Maximum is 32256 bytes.
-Global variables use 871 bytes (42%) of dynamic memory, leaving 1177 bytes for local variables. Maximum is 2048 bytes.
+uno/SizeComplete
+Sketch uses 6284 bytes (19%) of program storage space. Maximum is 32256 bytes.
+Global variables use 715 bytes (34%) of dynamic memory, leaving 1333 bytes for local variables. Maximum is 2048 bytes.
+
+uno/SizeLite
+Sketch uses 4812 bytes (14%) of program storage space. Maximum is 32256 bytes.
+Global variables use 405 bytes (19%) of dynamic memory, leaving 1643 bytes for local variables. Maximum is 2048 bytes.
+
+uno/TwoRemotes
+Sketch uses 7954 bytes (24%) of program storage space. Maximum is 32256 bytes.
+Global variables use 1482 bytes (72%) of dynamic memory, leaving 566 bytes for local variables. Maximum is 2048 bytes.
+
+uno/WiredRemote
+Sketch uses 7308 bytes (22%) of program storage space. Maximum is 32256 bytes.
+Global variables use 893 bytes (43%) of dynamic memory, leaving 1155 bytes for local variables. Maximum is 2048 bytes.
+
+nano/AllFunctions
+Sketch uses 8584 bytes (27%) of program storage space. Maximum is 30720 bytes.
+Global variables use 895 bytes (43%) of dynamic memory, leaving 1153 bytes for local variables. Maximum is 2048 bytes.
+
+nano/CompleteQueries
+Sketch uses 8652 bytes (28%) of program storage space. Maximum is 30720 bytes.
+Global variables use 893 bytes (43%) of dynamic memory, leaving 1155 bytes for local variables. Maximum is 2048 bytes.
+
+nano/InfraredRemote
+Sketch uses 7310 bytes (23%) of program storage space. Maximum is 30720 bytes.
+Global variables use 893 bytes (43%) of dynamic memory, leaving 1155 bytes for local variables. Maximum is 2048 bytes.
+
+nano/JapaneseAliases
+Sketch uses 7624 bytes (24%) of program storage space. Maximum is 30720 bytes.
+Global variables use 893 bytes (43%) of dynamic memory, leaving 1155 bytes for local variables. Maximum is 2048 bytes.
+
+nano/LexusRemoteDecoder
+Sketch uses 5728 bytes (18%) of program storage space. Maximum is 30720 bytes.
+Global variables use 929 bytes (45%) of dynamic memory, leaving 1119 bytes for local variables. Maximum is 2048 bytes.
+
+nano/LiteSwitch
+Sketch uses 6414 bytes (20%) of program storage space. Maximum is 30720 bytes.
+Global variables use 583 bytes (28%) of dynamic memory, leaving 1465 bytes for local variables. Maximum is 2048 bytes.
+
+nano/LiteTwoRemotes
+Sketch uses 6524 bytes (21%) of program storage space. Maximum is 30720 bytes.
+Global variables use 970 bytes (47%) of dynamic memory, leaving 1078 bytes for local variables. Maximum is 2048 bytes.
+
+nano/MixedProfiles
+Sketch uses 9226 bytes (30%) of program storage space. Maximum is 30720 bytes.
+Global variables use 1280 bytes (62%) of dynamic memory, leaving 768 bytes for local variables. Maximum is 2048 bytes.
+
+nano/NEC2Decoder
+Sketch uses 5176 bytes (16%) of program storage space. Maximum is 30720 bytes.
+Global variables use 820 bytes (40%) of dynamic memory, leaving 1228 bytes for local variables. Maximum is 2048 bytes.
+
+nano/SizeComplete
+Sketch uses 6284 bytes (20%) of program storage space. Maximum is 30720 bytes.
+Global variables use 715 bytes (34%) of dynamic memory, leaving 1333 bytes for local variables. Maximum is 2048 bytes.
+
+nano/SizeLite
+Sketch uses 4812 bytes (15%) of program storage space. Maximum is 30720 bytes.
+Global variables use 405 bytes (19%) of dynamic memory, leaving 1643 bytes for local variables. Maximum is 2048 bytes.
+
+nano/TwoRemotes
+Sketch uses 7954 bytes (25%) of program storage space. Maximum is 30720 bytes.
+Global variables use 1482 bytes (72%) of dynamic memory, leaving 566 bytes for local variables. Maximum is 2048 bytes.
+
+nano/WiredRemote
+Sketch uses 7308 bytes (23%) of program storage space. Maximum is 30720 bytes.
+Global variables use 893 bytes (43%) of dynamic memory, leaving 1155 bytes for local variables. Maximum is 2048 bytes.
+
+mega2560/AllFunctions
+Sketch uses 10246 bytes (4%) of program storage space. Maximum is 253952 bytes.
+Global variables use 907 bytes (11%) of dynamic memory, leaving 7285 bytes for local variables. Maximum is 8192 bytes.
+
+mega2560/CompleteQueries
+Sketch uses 10316 bytes (4%) of program storage space. Maximum is 253952 bytes.
+Global variables use 905 bytes (11%) of dynamic memory, leaving 7287 bytes for local variables. Maximum is 8192 bytes.
+
+mega2560/InfraredRemote
+Sketch uses 8972 bytes (3%) of program storage space. Maximum is 253952 bytes.
+Global variables use 905 bytes (11%) of dynamic memory, leaving 7287 bytes for local variables. Maximum is 8192 bytes.
+
+mega2560/JapaneseAliases
+Sketch uses 9286 bytes (3%) of program storage space. Maximum is 253952 bytes.
+Global variables use 905 bytes (11%) of dynamic memory, leaving 7287 bytes for local variables. Maximum is 8192 bytes.
+
+mega2560/LexusRemoteDecoder
+Sketch uses 7084 bytes (2%) of program storage space. Maximum is 253952 bytes.
+Global variables use 941 bytes (11%) of dynamic memory, leaving 7251 bytes for local variables. Maximum is 8192 bytes.
+
+mega2560/LiteSwitch
+Sketch uses 8002 bytes (3%) of program storage space. Maximum is 253952 bytes.
+Global variables use 595 bytes (7%) of dynamic memory, leaving 7597 bytes for local variables. Maximum is 8192 bytes.
+
+mega2560/LiteTwoRemotes
+Sketch uses 8116 bytes (3%) of program storage space. Maximum is 253952 bytes.
+Global variables use 982 bytes (11%) of dynamic memory, leaving 7210 bytes for local variables. Maximum is 8192 bytes.
+
+mega2560/MixedProfiles
+Sketch uses 10890 bytes (4%) of program storage space. Maximum is 253952 bytes.
+Global variables use 1292 bytes (15%) of dynamic memory, leaving 6900 bytes for local variables. Maximum is 8192 bytes.
+
+mega2560/NEC2Decoder
+Sketch uses 6532 bytes (2%) of program storage space. Maximum is 253952 bytes.
+Global variables use 832 bytes (10%) of dynamic memory, leaving 7360 bytes for local variables. Maximum is 8192 bytes.
+
+mega2560/SizeComplete
+Sketch uses 7844 bytes (3%) of program storage space. Maximum is 253952 bytes.
+Global variables use 727 bytes (8%) of dynamic memory, leaving 7465 bytes for local variables. Maximum is 8192 bytes.
+
+mega2560/SizeLite
+Sketch uses 6298 bytes (2%) of program storage space. Maximum is 253952 bytes.
+Global variables use 417 bytes (5%) of dynamic memory, leaving 7775 bytes for local variables. Maximum is 8192 bytes.
+
+mega2560/TwoRemotes
+Sketch uses 9618 bytes (3%) of program storage space. Maximum is 253952 bytes.
+Global variables use 1494 bytes (18%) of dynamic memory, leaving 6698 bytes for local variables. Maximum is 8192 bytes.
+
+mega2560/WiredRemote
+Sketch uses 8970 bytes (3%) of program storage space. Maximum is 253952 bytes.
+Global variables use 905 bytes (11%) of dynamic memory, leaving 7287 bytes for local variables. Maximum is 8192 bytes.
+
+pico/AllFunctions
+Sketch uses 60348 bytes (2%) of program storage space. Maximum is 2093056 bytes.
+Global variables use 10128 bytes (3%) of dynamic memory, leaving 252016 bytes for local variables. Maximum is 262144 bytes.
+
+pico/CompleteQueries
+Sketch uses 60100 bytes (2%) of program storage space. Maximum is 2093056 bytes.
+Global variables use 10128 bytes (3%) of dynamic memory, leaving 252016 bytes for local variables. Maximum is 262144 bytes.
+
+pico/InfraredRemote
+Sketch uses 59092 bytes (2%) of program storage space. Maximum is 2093056 bytes.
+Global variables use 10128 bytes (3%) of dynamic memory, leaving 252016 bytes for local variables. Maximum is 262144 bytes.
+
+pico/JapaneseAliases
+Sketch uses 59436 bytes (2%) of program storage space. Maximum is 2093056 bytes.
+Global variables use 10128 bytes (3%) of dynamic memory, leaving 252016 bytes for local variables. Maximum is 262144 bytes.
+
+pico/LexusRemoteDecoder
+Sketch uses 58544 bytes (2%) of program storage space. Maximum is 2093056 bytes.
+Global variables use 10796 bytes (4%) of dynamic memory, leaving 251348 bytes for local variables. Maximum is 262144 bytes.
+
+pico/LiteSwitch
+Sketch uses 58580 bytes (2%) of program storage space. Maximum is 2093056 bytes.
+Global variables use 9844 bytes (3%) of dynamic memory, leaving 252300 bytes for local variables. Maximum is 262144 bytes.
+
+pico/LiteTwoRemotes
+Sketch uses 58244 bytes (2%) of program storage space. Maximum is 2093056 bytes.
+Global variables use 10476 bytes (3%) of dynamic memory, leaving 251668 bytes for local variables. Maximum is 262144 bytes.
+
+pico/MixedProfiles
+Sketch uses 60036 bytes (2%) of program storage space. Maximum is 2093056 bytes.
+Global variables use 10760 bytes (4%) of dynamic memory, leaving 251384 bytes for local variables. Maximum is 262144 bytes.
+
+pico/NEC2Decoder
+Sketch uses 57808 bytes (2%) of program storage space. Maximum is 2093056 bytes.
+Global variables use 10776 bytes (4%) of dynamic memory, leaving 251368 bytes for local variables. Maximum is 262144 bytes.
+
+pico/SizeComplete
+Sketch uses 59012 bytes (2%) of program storage space. Maximum is 2093056 bytes.
+Global variables use 10128 bytes (3%) of dynamic memory, leaving 252016 bytes for local variables. Maximum is 262144 bytes.
+
+pico/SizeLite
+Sketch uses 57772 bytes (2%) of program storage space. Maximum is 2093056 bytes.
+Global variables use 9844 bytes (3%) of dynamic memory, leaving 252300 bytes for local variables. Maximum is 262144 bytes.
+
+pico/TwoRemotes
+Sketch uses 59324 bytes (2%) of program storage space. Maximum is 2093056 bytes.
+Global variables use 11044 bytes (4%) of dynamic memory, leaving 251100 bytes for local variables. Maximum is 262144 bytes.
+
+pico/WiredRemote
+Sketch uses 59092 bytes (2%) of program storage space. Maximum is 2093056 bytes.
+Global variables use 10128 bytes (3%) of dynamic memory, leaving 252016 bytes for local variables. Maximum is 262144 bytes.
+
+pico2/AllFunctions
+Sketch uses 57072 bytes (1%) of program storage space. Maximum is 4186112 bytes.
+Global variables use 10896 bytes (2%) of dynamic memory, leaving 513392 bytes for local variables. Maximum is 524288 bytes.
+
+pico2/CompleteQueries
+Sketch uses 56968 bytes (1%) of program storage space. Maximum is 4186112 bytes.
+Global variables use 10896 bytes (2%) of dynamic memory, leaving 513392 bytes for local variables. Maximum is 524288 bytes.
+
+pico2/InfraredRemote
+Sketch uses 55968 bytes (1%) of program storage space. Maximum is 4186112 bytes.
+Global variables use 10896 bytes (2%) of dynamic memory, leaving 513392 bytes for local variables. Maximum is 524288 bytes.
+
+pico2/JapaneseAliases
+Sketch uses 56288 bytes (1%) of program storage space. Maximum is 4186112 bytes.
+Global variables use 10896 bytes (2%) of dynamic memory, leaving 513392 bytes for local variables. Maximum is 524288 bytes.
+
+pico2/LexusRemoteDecoder
+Sketch uses 55596 bytes (1%) of program storage space. Maximum is 4186112 bytes.
+Global variables use 11564 bytes (2%) of dynamic memory, leaving 512724 bytes for local variables. Maximum is 524288 bytes.
+
+pico2/LiteSwitch
+Sketch uses 55496 bytes (1%) of program storage space. Maximum is 4186112 bytes.
+Global variables use 10612 bytes (2%) of dynamic memory, leaving 513676 bytes for local variables. Maximum is 524288 bytes.
+
+pico2/LiteTwoRemotes
+Sketch uses 55248 bytes (1%) of program storage space. Maximum is 4186112 bytes.
+Global variables use 11244 bytes (2%) of dynamic memory, leaving 513044 bytes for local variables. Maximum is 524288 bytes.
+
+pico2/MixedProfiles
+Sketch uses 56920 bytes (1%) of program storage space. Maximum is 4186112 bytes.
+Global variables use 11528 bytes (2%) of dynamic memory, leaving 512760 bytes for local variables. Maximum is 524288 bytes.
+
+pico2/NEC2Decoder
+Sketch uses 54828 bytes (1%) of program storage space. Maximum is 4186112 bytes.
+Global variables use 11560 bytes (2%) of dynamic memory, leaving 512728 bytes for local variables. Maximum is 524288 bytes.
+
+pico2/SizeComplete
+Sketch uses 55872 bytes (1%) of program storage space. Maximum is 4186112 bytes.
+Global variables use 10896 bytes (2%) of dynamic memory, leaving 513392 bytes for local variables. Maximum is 524288 bytes.
+
+pico2/SizeLite
+Sketch uses 54728 bytes (1%) of program storage space. Maximum is 4186112 bytes.
+Global variables use 10612 bytes (2%) of dynamic memory, leaving 513676 bytes for local variables. Maximum is 524288 bytes.
+
+pico2/TwoRemotes
+Sketch uses 56200 bytes (1%) of program storage space. Maximum is 4186112 bytes.
+Global variables use 11812 bytes (2%) of dynamic memory, leaving 512476 bytes for local variables. Maximum is 524288 bytes.
+
+pico2/WiredRemote
+Sketch uses 55968 bytes (1%) of program storage space. Maximum is 4186112 bytes.
+Global variables use 10896 bytes (2%) of dynamic memory, leaving 513392 bytes for local variables. Maximum is 524288 bytes.
+
+rp2040_zero/AllFunctions
+Sketch uses 60356 bytes (2%) of program storage space. Maximum is 2093056 bytes.
+Global variables use 10128 bytes (3%) of dynamic memory, leaving 252016 bytes for local variables. Maximum is 262144 bytes.
+
+rp2040_zero/CompleteQueries
+Sketch uses 60100 bytes (2%) of program storage space. Maximum is 2093056 bytes.
+Global variables use 10128 bytes (3%) of dynamic memory, leaving 252016 bytes for local variables. Maximum is 262144 bytes.
+
+rp2040_zero/InfraredRemote
+Sketch uses 59100 bytes (2%) of program storage space. Maximum is 2093056 bytes.
+Global variables use 10128 bytes (3%) of dynamic memory, leaving 252016 bytes for local variables. Maximum is 262144 bytes.
+
+rp2040_zero/JapaneseAliases
+Sketch uses 59436 bytes (2%) of program storage space. Maximum is 2093056 bytes.
+Global variables use 10128 bytes (3%) of dynamic memory, leaving 252016 bytes for local variables. Maximum is 262144 bytes.
+
+rp2040_zero/LexusRemoteDecoder
+Sketch uses 58544 bytes (2%) of program storage space. Maximum is 2093056 bytes.
+Global variables use 10796 bytes (4%) of dynamic memory, leaving 251348 bytes for local variables. Maximum is 262144 bytes.
+
+rp2040_zero/LiteSwitch
+Sketch uses 58588 bytes (2%) of program storage space. Maximum is 2093056 bytes.
+Global variables use 9844 bytes (3%) of dynamic memory, leaving 252300 bytes for local variables. Maximum is 262144 bytes.
+
+rp2040_zero/LiteTwoRemotes
+Sketch uses 58252 bytes (2%) of program storage space. Maximum is 2093056 bytes.
+Global variables use 10476 bytes (3%) of dynamic memory, leaving 251668 bytes for local variables. Maximum is 262144 bytes.
+
+rp2040_zero/MixedProfiles
+Sketch uses 60036 bytes (2%) of program storage space. Maximum is 2093056 bytes.
+Global variables use 10760 bytes (4%) of dynamic memory, leaving 251384 bytes for local variables. Maximum is 262144 bytes.
+
+rp2040_zero/NEC2Decoder
+Sketch uses 57816 bytes (2%) of program storage space. Maximum is 2093056 bytes.
+Global variables use 10776 bytes (4%) of dynamic memory, leaving 251368 bytes for local variables. Maximum is 262144 bytes.
+
+rp2040_zero/SizeComplete
+Sketch uses 59012 bytes (2%) of program storage space. Maximum is 2093056 bytes.
+Global variables use 10128 bytes (3%) of dynamic memory, leaving 252016 bytes for local variables. Maximum is 262144 bytes.
+
+rp2040_zero/SizeLite
+Sketch uses 57780 bytes (2%) of program storage space. Maximum is 2093056 bytes.
+Global variables use 9844 bytes (3%) of dynamic memory, leaving 252300 bytes for local variables. Maximum is 262144 bytes.
+
+rp2040_zero/TwoRemotes
+Sketch uses 59332 bytes (2%) of program storage space. Maximum is 2093056 bytes.
+Global variables use 11044 bytes (4%) of dynamic memory, leaving 251100 bytes for local variables. Maximum is 262144 bytes.
+
+rp2040_zero/WiredRemote
+Sketch uses 59100 bytes (2%) of program storage space. Maximum is 2093056 bytes.
+Global variables use 10128 bytes (3%) of dynamic memory, leaving 252016 bytes for local variables. Maximum is 262144 bytes.
+
+rp2350_zero/AllFunctions
+Sketch uses 57080 bytes (1%) of program storage space. Maximum is 4186112 bytes.
+Global variables use 10896 bytes (2%) of dynamic memory, leaving 513392 bytes for local variables. Maximum is 524288 bytes.
+
+rp2350_zero/CompleteQueries
+Sketch uses 56976 bytes (1%) of program storage space. Maximum is 4186112 bytes.
+Global variables use 10896 bytes (2%) of dynamic memory, leaving 513392 bytes for local variables. Maximum is 524288 bytes.
+
+rp2350_zero/InfraredRemote
+Sketch uses 55976 bytes (1%) of program storage space. Maximum is 4186112 bytes.
+Global variables use 10896 bytes (2%) of dynamic memory, leaving 513392 bytes for local variables. Maximum is 524288 bytes.
+
+rp2350_zero/JapaneseAliases
+Sketch uses 56288 bytes (1%) of program storage space. Maximum is 4186112 bytes.
+Global variables use 10896 bytes (2%) of dynamic memory, leaving 513392 bytes for local variables. Maximum is 524288 bytes.
+
+rp2350_zero/LexusRemoteDecoder
+Sketch uses 55596 bytes (1%) of program storage space. Maximum is 4186112 bytes.
+Global variables use 11564 bytes (2%) of dynamic memory, leaving 512724 bytes for local variables. Maximum is 524288 bytes.
+
+rp2350_zero/LiteSwitch
+Sketch uses 55496 bytes (1%) of program storage space. Maximum is 4186112 bytes.
+Global variables use 10612 bytes (2%) of dynamic memory, leaving 513676 bytes for local variables. Maximum is 524288 bytes.
+
+rp2350_zero/LiteTwoRemotes
+Sketch uses 55248 bytes (1%) of program storage space. Maximum is 4186112 bytes.
+Global variables use 11244 bytes (2%) of dynamic memory, leaving 513044 bytes for local variables. Maximum is 524288 bytes.
+
+rp2350_zero/MixedProfiles
+Sketch uses 56928 bytes (1%) of program storage space. Maximum is 4186112 bytes.
+Global variables use 11528 bytes (2%) of dynamic memory, leaving 512760 bytes for local variables. Maximum is 524288 bytes.
+
+rp2350_zero/NEC2Decoder
+Sketch uses 54836 bytes (1%) of program storage space. Maximum is 4186112 bytes.
+Global variables use 11560 bytes (2%) of dynamic memory, leaving 512728 bytes for local variables. Maximum is 524288 bytes.
+
+rp2350_zero/SizeComplete
+Sketch uses 55880 bytes (1%) of program storage space. Maximum is 4186112 bytes.
+Global variables use 10896 bytes (2%) of dynamic memory, leaving 513392 bytes for local variables. Maximum is 524288 bytes.
+
+rp2350_zero/SizeLite
+Sketch uses 54728 bytes (1%) of program storage space. Maximum is 4186112 bytes.
+Global variables use 10612 bytes (2%) of dynamic memory, leaving 513676 bytes for local variables. Maximum is 524288 bytes.
+
+rp2350_zero/TwoRemotes
+Sketch uses 56200 bytes (1%) of program storage space. Maximum is 4186112 bytes.
+Global variables use 11812 bytes (2%) of dynamic memory, leaving 512476 bytes for local variables. Maximum is 524288 bytes.
+
+rp2350_zero/WiredRemote
+Sketch uses 55976 bytes (1%) of program storage space. Maximum is 4186112 bytes.
+Global variables use 10896 bytes (2%) of dynamic memory, leaving 513392 bytes for local variables. Maximum is 524288 bytes.

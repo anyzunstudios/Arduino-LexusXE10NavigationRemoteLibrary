@@ -1,6 +1,6 @@
 # Arduino Lexus XE10 Navigation Remote Library
 
-**v0.3.2-alpha · Lexus IS200 / IS300 · Toyota Altezza · Arduino AVR / ESP32 / Pico**
+**v0.4.0-alpha · Lexus IS200 / IS300 · Toyota Altezza · Arduino AVR / ESP32 / Pico**
 
 Reuse your original Lexus navigation controller in your own projects. You do not need to understand the NEC2 protocol or hexadecimal commands: connect the remote, select its type and use familiar button names in Arduino. Supports the wired controller and the wireless IR docking base, including two independent remotes on one microcontroller. The wired controller has 18 controls and the IR controller has 14. **Verified with remote units from the US, European and Japanese markets** (reported physical bench tests; exact model-year combinations are not yet catalogued).
 
@@ -30,7 +30,7 @@ Use a fused/current-limited regulated 12 V supply for ACC and connect the remote
 |---|---|---|
 | Arduino UNO / Nano classic / Mega | D2 | D3 |
 | Raspberry Pi Pico / Pico 2 | GP4 (physical pin 6) | GP5 (physical pin 7) |
-| RP2040 Zero | GP4 | GP5 |
+| RP2040 Zero / RP2350 Zero | GP4 | GP5 |
 | ESP32 / C3 / S3 | GPIO4 | GPIO5 (verify your board exposes both) |
 
 ### 3. Install and test (no programming experience required)
@@ -42,7 +42,98 @@ Use a fused/current-limited regulated 12 V supply for ACC and connect the remote
 4. Select your board and USB port, click **Upload**, and open the **Serial Monitor at 115200 baud**.
 5. Press a button. The example prints the button name once per press, such as `MENU`, `PLUS`, `ENTER` or `DISP` (IR). No arm command or HEX decoding required.
 
-For Pico/Pico 2/Zero, a precompiled UF2 can also be dragged to the RPI-RP2 or RP2350 drive after connecting the board in BOOTSEL mode; see [current firmware](extras/compiled-v0.3.2-alpha/). Use the file for your exact board and remote. Use Arduino IDE to upload if you have another MCU.
+For Pico/Pico 2/Zero, a precompiled UF2 can also be dragged to the RPI-RP2 or RP2350 drive after connecting the board in BOOTSEL mode; see [current firmware](extras/compiled-v0.4.0-alpha/). Use the file for your exact board and remote. Use Arduino IDE to upload if you have another MCU.
+
+## Choose your API: Complete or Lite
+
+**One library, two profiles.** Both use the same receive-only NEC2 engine, physical button maps, timers, joystick and raw frame support. No extra library, board settings or configuration files are required. The original Complete API remains the default.
+
+```cpp
+#include <LexusXE10NavigationRemote.h>
+
+LexusRemote Remote;      // Complete: recommended for beginners
+// LexusRemoteLite Remote; // Lite: choose this instead for a smaller firmware
+```
+
+| Feature | Complete (`LexusRemote`) | Lite (`LexusRemoteLite`) |
+|---|---|---|
+| Wired / IR maps and Japanese aliases | Yes | Yes |
+| Two independent remotes (total, including mixed profiles) | Yes | Yes |
+| Timing, raw data, joystick, any-button events | Yes | Yes |
+| Typed button queries and getters | Yes | Yes |
+| `Remote.MENU.Pressed` and other named state objects | Yes | No |
+| `Remote.Button("MENU")`, text queries and `LastButtonName` | Yes | No |
+| `case Remote.MENU:` in a switch | Use `RemoteButton::MENU` instead | Yes |
+
+For existing sketches, no changes are needed. Lite stores one active button, its confirmed duration and compact independent event masks; it does not allocate per-button state objects, text lookup tables or name strings. The new Complete string lookup uses flash-resident literals on AVR; the legacy LastButtonName pointer retains its original RAM-string compatibility. Both profiles share two capture slots. A mixed installation can use `LexusRemote Wired;` and `LexusRemoteLite IR;` on separate input pins.
+
+### Complete: simple, natural button queries
+
+```cpp
+Remote.update();
+if (Remote.MENU.Pressed) { /* Menu is down */ }
+if (Remote.isPressed(Remote.MENU)) { /* Same state */ }
+if (Remote.isPressed("MENU")) { /* Same state by name */ }
+if (Remote.isHeld(Remote.MAP)) { /* Long press is confirmed */ }
+if (Remote.isReleased("MINUS")) { /* Released on this update */ }
+
+if (Remote.Button("MINUS").Held) { /* Text lookup */ }
+if (Remote.Button(Remote.MINUS).Held) { /* Named-state lookup */ }
+```
+
+Text names are case-sensitive (use the documented uppercase labels). An unknown or null name returns an inactive snapshot, not an error or another button. `Button(...)` returns a state snapshot by value; it is not a writable reference. The Complete profile also accepts `RemoteButton::MENU` in every query. `Button(Remote.MENU)` reads that local named snapshot; use the members of the same remote instance.
+
+### Lite: compact identifiers and switch cases
+
+```cpp
+LexusRemoteLite Remote;
+
+void setup() {
+  Remote.begin(LexusRemoteDefaultPin, RemoteTypeWired);
+  Remote.setTiming(0, 400, 180);
+}
+
+void loop() {
+  Remote.update();
+
+  switch (Remote.getJustPressed()) {
+    case Remote.MENU: /* Open menu once */ break;
+    case Remote.MAP:  /* Open map once */ break;
+    default: break;
+  }
+
+  switch (Remote.getHeld()) {
+    case Remote.MINUS: /* Zoom out at your own repeat cadence */ break;
+    case Remote.PLUS:  /* Zoom in at your own repeat cadence */ break;
+    default: break;
+  }
+
+  if (Remote.isReleased(Remote.MAP)) { /* Stop map action */ }
+}
+```
+
+The short Lite labels are compile-time constants of the one-byte `RemoteButton` enum. No string comparison is needed. Complete's `Remote.MENU` is a state object, so use `case RemoteButton::MENU:` in Complete. The enum syntax works on both profiles. Explicit `RemoteButton::` is optional in Lite. For profile-independent zoom semantics, query `Remote.DETAIL` / `Remote.WIDE` (or `RemoteButton::DETAIL` / `RemoteButton::WIDE`); the IR and wired physical PLUS/MINUS codes are reversed.
+
+### New functions shared by both profiles
+
+| Method or property | Meaning |
+|---|---|
+| `getPressed()` | Current confirmed pressed button, including when held; otherwise NONE |
+| `getHeld()` | Current confirmed held button; otherwise NONE |
+| `getReleased()` | Most recent released button in this update; otherwise NONE |
+| `getJustPressed()` | Most recent new press in this update; otherwise NONE |
+| `getJustHeld()` | Most recent held transition in this update; otherwise NONE |
+| `isPressed(button)` / `isHeld(button)` | Continuous state for the requested button |
+| `isReleased(button)` | Release event for the requested button, one update only |
+| `isJustPressed(button)` / `isJustHeld(button)` | New press / first confirmed hold, one update only |
+| `Button(button)` | Snapshot: Pressed, Held, PressedMs, JustPressed, JustHeld, JustReleased |
+| `LastButton` | Last valid mapped button ID, retained after release; reset by begin/end |
+
+Getters return `RemoteButton::NONE` (also `Remote.NONE` in Lite) when no relevant state/event exists. Returned IDs use canonical names: MAP/POS and OFF/TV have the same IDs; DETAIL/WIDE resolve to the physical PLUS or MINUS of the selected profile when queried. These IDs are **not NEC command bytes**; use `RemoteCommandRaw` for the actual wire code.
+
+`getHeld()` and `getPressed()` stay active between valid repeat frames, so a switch on either method runs on every loop iteration. Use one-update getters for single actions, or implement an application-specific repeat timer for volume/zoom. A release is inferred using the configured timeout; `isReleased()` is an event, not the inverse of `isPressed()`. Individual event masks preserve all distinct button events in a single update; getters return the most recent matching event only. Call `update()` frequently.
+
+See [CompleteQueries](examples/CompleteQueries/), [LiteSwitch](examples/LiteSwitch/), [LiteTwoRemotes](examples/LiteTwoRemotes/) and [MixedProfiles](examples/MixedProfiles/).
 
 ## Easy API
 
@@ -166,6 +257,10 @@ The measured NEC2 repeats arrive about every 108 ms. A short physical press can 
 | [RawData](examples/RawData/) | View address, command and full raw data |
 | [JapaneseAliases](examples/JapaneseAliases/) | Japanese legends and profile-aware zoom aliases |
 | [AllFunctions](examples/AllFunctions/) | Demonstrate the complete easy API |
+| [CompleteQueries](examples/CompleteQueries/) | Named, text and enum queries; one-update events |
+| [LiteSwitch](examples/LiteSwitch/) | Compact switch cases and typed state queries |
+| [LiteTwoRemotes](examples/LiteTwoRemotes/) | Two compact remote instances |
+| [MixedProfiles](examples/MixedProfiles/) | Complete and Lite on separate inputs |
 | [NEC2Decoder](examples/NEC2Decoder/) / [LexusRemoteDecoder](examples/LexusRemoteDecoder/) | Original advanced diagnostic output |
 
 ## Compatibility at a glance
@@ -211,7 +306,7 @@ Confirm the connector orientation, wire colours and pin numbers against your own
 | Arduino UNO / Nano classic / Mega 2560 (AVR) | D2 | GND |
 | ESP32 / ESP32-C3 / ESP32-S3 | GPIO4 | GND |
 | Raspberry Pi Pico / Pico 2 | GP4 (physical pin 6) | physical pin 8 or 38 |
-| RP2040 Zero | GP4 | GND (consult board pinout) |
+| RP2040 Zero / RP2350 Zero | GP4 | GND (consult board pinout) |
 
 For a **5 V AVR board**, a verified 0–5 V logic signal can be connected to D2 and common ground. Never connect ACC directly. For a 3.3 V board, use level adaptation even if a particular GPIO is specified as fault-tolerant. Choose a pin that supports edge interrupts; the pin is configurable in `nec::begin(pin, activeLow)`.
 
@@ -384,13 +479,27 @@ Holding MAP for ~9.26 s produced 87 identical `CF` frames; **no separate VOICE c
 
 ## Build and verification
 
-- **42/42 fresh firmware builds** for v0.3.2-alpha: seven selected applications on six boards (UNO, Nano, Mega 2560, Pico, Pico 2 and RP2040 Zero), including the new JapaneseAliases example. Previous ten sketches compiled across six boards in v0.3.0-alpha.
-- **Seven host test executions passed:** original NEC parser and wired/IR maps, legacy API and header, interleaved dual inputs, independent timings, invalid/foreign frames, event semantics, Japanese aliases, joystick, raw data, overflow, timestamp rollover and electrical polarity simulation.
-- Dual remote UNO/Nano example: 1,438 bytes of global RAM (70% of 2 KB), leaving 610 bytes for stack/local variables. Single beginner sketch uses 871 bytes. Physical dual-input validation remains pending; avoid blocking operations and extra large allocations.
-- ESP32 family source support retained, but fresh v0.3.2-alpha ESP32 builds remain pending because the toolchain is unavailable on the test computer. Prior v0.2.0-alpha compiled on ESP32/C3/S3.
-- Wired 18-button mapping and the IR 14-button physical inventory and differences confirmed in bench testing. Physical testing of the new high-level API and comprehensive IR electrical checks remain pending.
+- **95/95 builds passed** on seven targets: Arduino UNO, Nano, Mega 2560, Raspberry Pi Pico, Pico 2, Waveshare RP2040 Zero and Waveshare RP2350 Zero. 81 application builds plus 14 equivalent size benchmarks; 125 precompiled HEX/BIN/UF2 files. All 15 examples compiled for UNO; eleven selected examples compiled for each other board.
+- **19/19 host test executions passed**, including legacy header compatibility, mixed profiles, simultaneous independent inputs, timing, aliases, RAW, events, overflow, inverted inputs and timestamp rollover. ESP32 conditional branches exercised using host-only API stubs.
+- **Real UNO memory comparison** (identical typed-query benchmark sketches): Lite saves 310 bytes global RAM (43.4%) and 1,472 bytes flash (23.4%). TwoRemotes Complete uses 1,482/2,048 B global RAM; LiteTwoRemotes uses 970/2,048 B, leaving 1,078 B for stack/locals. These two examples include different reporting code; use the identical benchmark below for the matched comparison.
+- ESP32/C3/S3 source support retained; actual board-core builds still pending (toolchain not installed, host stub tests are not hardware/toolchain validation). New physical bench validation remains pending. Existing wired/IR regional button evidence remains unchanged.
 
-[Build report](extras/BUILD_RESULTS.txt) · [Test results](extras/TEST_RESULTS.txt) · [Current firmware](extras/compiled-v0.3.2-alpha/) · [SHA-256 checksums](extras/FIRMWARE_SHA256SUMS.txt) · [Changelog](CHANGELOG.md). The older precompiled folders retain historical releases; do not use them to test the v0.3.2-alpha API.
+### Measured Complete vs Lite footprint
+
+Identical sketches in [extras/benchmarks](extras/benchmarks/), differing only by the remote class. Figures include Arduino core and global variables, not stack peak. They are measured at compile/link time, not estimated.
+
+| Board | Complete flash | Lite flash | Complete global RAM | Lite global RAM | RAM saved |
+|---|---:|---:|---:|---:|---:|
+| uno | 6,284 B | 4,812 B | 715 B | 405 B | 310 B |
+| nano | 6,284 B | 4,812 B | 715 B | 405 B | 310 B |
+| mega2560 | 7,844 B | 6,298 B | 727 B | 417 B | 310 B |
+| pico | 59,012 B | 57,772 B | 10,128 B | 9,844 B | 284 B |
+| pico2 | 55,872 B | 54,728 B | 10,896 B | 10,612 B | 284 B |
+| rp2040_zero | 59,012 B | 57,780 B | 10,128 B | 9,844 B | 284 B |
+| rp2350_zero | 55,880 B | 54,728 B | 10,896 B | 10,612 B | 284 B |
+
+
+[Build report](extras/BUILD_RESULTS.txt) · [Test results](extras/TEST_RESULTS.txt) · [Current firmware](extras/compiled-v0.4.0-alpha/) · [SHA-256 checksums](extras/FIRMWARE_SHA256SUMS.txt) · [Changelog](CHANGELOG.md). Historical precompiled folders retain older releases.
 
 ## About AE&D
 

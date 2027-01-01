@@ -1,11 +1,12 @@
-v0.3.2-alpha — 2027-01-01
-Seven successful host test executions using clang++ C++11 with -Wall -Wextra -Werror.
-PASS: 18 quantized extended NEC frames, micros rollover, classic NEC frame
-PASS: 18 wired / 14 IR profiles, legacy wired defaults, unknown/invalid cases
-PASS: measured MENU, NEC2 full repeat, NEC short repeat, orphan repeat, invalid command complement, 17 IR DISP frames across two captures
-PASS: public library API, external interrupt input, Lexus filtering, overflow/recovery, inverted input, end(), IR profile filtering
-PASS: public library API, external interrupt input, Lexus filtering, overflow/recovery, inverted input, end(), IR profile filtering
-PASS: dual interleaved inputs, physical profiles, timing, Japanese aliases, axes, one-update events, raw data, foreign filtering, overflow, slots, inversion and rollover
-PASS: dual interleaved inputs, physical profiles, timing, Japanese aliases, axes, one-update events, raw data, foreign filtering, overflow, slots, inversion and rollover
-
-Verified TV/OFF alias, profile-aware DETAIL/WIDE alias states and events, existing aliases, 18 wired / 14 IR mappings, two interleaved inputs and backward-compatible legacy APIs. Physical dual-input bench validation and ESP32 toolchain builds remain pending.
+v0.4.0-alpha — 2027-01-02
+19 successful host test executions using clang++ C++11 with -Wall -Wextra -Werror.
+Six suites executed under each of native/default, simulated ARDUINO_ARCH_AVR and simulated ARDUINO_ARCH_ESP32 settings; one additional legacy-header execution:
+- all 18 quantized extended NEC frames, micros rollover, classic NEC frame;
+- wired/IR maps and unknown/invalid cases;
+- interleaved dual inputs, Japanese aliases, timing, axes, one-update events, raw data, foreign filtering, overflow, slots, inversion and rollover;
+- public legacy API, external interrupt input, filtering, overflow/recovery and end();
+- measured MENU, full and short repeats, invalid complements and 17 IR DISP frames;
+- mixed Complete/Lite and two Lite remotes, typed/text queries, direct switch constants, aliases, RAW, press/held/release events, NONE and invalid names.
+- legacy AEandD_NEC2.h header regression.
+Host object size (64-bit native ABI): Complete 960 B / Lite 632 B; simulated AVR (64-bit host ABI): Complete 832 B / Lite 504 B. These are not on-device RAM figures; see BUILD_RESULTS.txt for board measurements.
+Host ESP32 tests use API stand-ins, not real FreeRTOS locking or GPIO timing. The actual ESP32 toolchain was not installed on the test computer. Physical testing of this new release remains pending. Earlier physical wired/IR capture evidence is unchanged.
