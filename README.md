@@ -44,7 +44,25 @@ The Lexus IS200/IS300/Toyota Altezza infrared navigation remote is also a promis
 
 Although the signal protocol matches the decoder, full compatibility with the wired controller's extended address, button map and repeat behaviour has not yet been confirmed. Use `NEC2Decoder` to capture and compare frames before relying on `LexusRemoteDecoder`.
 
-**Pinout pending:** further bench tests are currently needed to identify the IR docking base's connector pinout. The verified pinout and wiring details will be added to this repository soon. Do not assume that the wired controller's R15 connector pinout also applies to the IR base. For 3.3 V microcontrollers, level-shift the verified 5 V data output as described below once the correct signal and ground pins have been identified.
+#### D45 connector — infrared docking base (Toyota 86825-53010)
+
+![IR docking base connector, rear wire-entry view](docs/IR_D45_Docking_Base_Connector.jpg)
+
+The photograph shows the Toyota Altezza IR receiver/docking base (Toyota **86825-53010**, reference **CY-HS4851A**) with an aftermarket replacement pigtail. The five-position connector matches the D45/W connector documented for the early Altezza navigation system. The pin assignments below are taken from the wiring/service reference; the replacement pigtail colours are specific to the pictured harness and may differ on other assemblies.
+
+| Pin | Replacement wire colour (pictured) | OEM wire colour | Function |
+|---:|---|---|---|
+| 1 | Black | Brown | GND — common ground / supply negative |
+| 2 | Not populated | Not specified (signal return/shield) | TX− / signal ground — unused on the pictured short bench harness |
+| 3 | White | Orange | TX+ — approximately 5 V digital NEC2 data output |
+| 4 | Green | Green | ILL+ — +12 V illumination supply |
+| 5 | Red | Grey | ACC — switched +12 V supply |
+
+**Orientation:** the photograph is taken from the wire-entry side of the plugged-in pigtail, with the latch above the terminals. From left to right the positions are `5 4 3 2 1` (red, green, white, empty, black). Viewed from the mating face of the unplugged pigtail with the latch above, the order is `1 2 3 4 5`. Verify pin 1 by continuity to the base ground with power disconnected; do not rely on aftermarket wire colours alone.
+
+For a short local connection to an RP2040/RP2350 or other MCU, the pictured harness leaves TX− disconnected and uses the common GND reference. Keep DATA and GND close together and verify the actual signal voltage. Use the level adaptation described below (D45 pin 3, not R15 pin 1) and a current-limited 12 V supply on ACC. Never connect ILL+ or ACC to a GPIO. For permanent automotive installation, use suitable transient protection and signal conditioning.
+
+Reference: *Toyota Altezza 1998–2005: service and repair manual*, Legion-Avtodata (Moscow, 2006), [printed pages 273–274](https://altezza-book.ru/Altezza.pdf#page=272), [D45/W connector and early navigation wiring, printed pages 298–299](https://altezza-book.ru/Altezza.pdf#page=297). The pinout is manual-derived and the connector/pigtail matches the pictured unit; verify electrical operation on your own hardware before applying power. Full IR button-map compatibility remains experimental.
 
 
 ## R15 connector — wired navigation controller
@@ -160,7 +178,7 @@ Holding MAP for ~9.26 s produced 87 identical `CF` frames; **no separate VOICE c
 - Original wired-controller captures and all 18 physical button labels verified on Pico 2 using the preceding decoder; v0.2.0-alpha retains that decoding logic.
 - 18 successful example builds across nine targets: UNO, Nano, Mega 2560, Pico, Pico 2, RP2040 Zero, ESP32, ESP32-C3 and ESP32-S3.
 - Four host-side software tests cover captured timing, all known mappings, invalid frames, classic/NEC2 repeats, rollover and the Arduino API/overflow.
-- Physical testing of this portable release on AVR and ESP32, plus verification of the IR docking base pinout and full button-map compatibility, remain pending.
+- Physical testing of this portable release on AVR and ESP32, plus complete electrical verification of the documented IR docking base pinout and full IR button-map compatibility, remain pending.
 
 See [build results](extras/BUILD_RESULTS.txt), [test results](extras/TEST_RESULTS.txt), [changelog](CHANGELOG.md) and [tests](extras/tests). Precompiled binaries for the corresponding targets are under [extras/compiled](extras/compiled/). For Pico, use the UF2 for your exact board; for AVR and ESP32, uploading the example through Arduino IDE is recommended.
 
