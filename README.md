@@ -1,4 +1,4 @@
-# AE&D NEC2 Decoder Library
+# Arduino SatNav Controller Decoder Library
 
 **v0.2.0-alpha · Arduino · AVR / ESP32 / Raspberry Pi Pico (RP2040 & RP2350)**
 
