@@ -60,6 +60,8 @@ Use the connector reference and pin numbers below to identify terminals. The two
 
 ### IR remote docking base (five positions, D45)
 
+**Harness-side connector housing (Toyota OEM): `90980-11909`**. This is the five-position female, non-waterproof housing identified by the maintainer for the IR receiver connector (R8 in the early Lexus documentation; D45/W in the Altezza reference used here). Toyota's [Wire Harness Repair Manual RM1022E, page D–40](https://svkworks.com/resources/Toyota%20Connectors.pdf#page=115) documents the housing shape. This part number is for the housing, not the complete docking base or a pre-wired harness. Compare the latch/keying and terminal layout before ordering; connector designations and fitment vary by model year and market.
+
 | D45 — docking base socket (5 pins, single row) | D45 — connected aftermarket pigtail (wire-entry side) |
 |---|---|
 | <img src="IR_D45_Docking_Base_Mating_Face.jpg" alt="Five-pin D45 socket on the IR docking base" width="300"> | <img src="IR_D45_Docking_Base_Connector.jpg" alt="D45 docking base with aftermarket pigtail connected" width="300"> |
