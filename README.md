@@ -183,6 +183,8 @@ The measured NEC2 repeats arrive about every 108 ms. A short physical press can 
 
 ## R15 connector — wired navigation controller
 
+**Harness-side connector housing (Toyota OEM): [`90980-12012`](https://autoparts.toyota.com/products/product/housing-connector-female-9098012012)** — six-position female housing, two rows of three. The [Lexus IS300/IS200 European wiring manual EWD452E, connector part-number list](https://www.shoarmateam.nl/upload/Lexus/IS200%2BIS300/manual-is200/l_partno.pdf#page=4) names the wired navigation controller **R8**; R15 is the designation used for the wired connector reference on this page. The housing is documented in [Toyota RM1022E, page D–43](https://www.2jzgarage.com/wp-content/uploads/Supra/Workshop_Manual/Wire%20Harness%20Repair.pdf#page=118). Order the housing and suitable terminals or a matching pigtail; check keying and pin numbering before wiring.
+
 ![R15 connector reference](docs/R15_Satnav_Controller.png)
 
 | R15 — controller-side mating face (6 pins, two rows of three) | R15 — connected wiring harness (wire-entry side) |
@@ -244,7 +246,7 @@ IR DISP sends `80 44 CD 32` (raw `0x32CD4480`): nine valid captured frames, incl
 
 ### D45 connector — infrared docking base (Toyota 86825-53010)
 
-**Harness-side connector housing (Toyota OEM): `90980-11909`**. This is the five-position female, non-waterproof housing identified by the maintainer for the IR receiver connector (R8 in the early Lexus documentation; D45/W in the Altezza reference used here). Toyota's [Wire Harness Repair Manual RM1022E, page D–40](https://svkworks.com/resources/Toyota%20Connectors.pdf#page=115) documents the housing shape. This part number is for the housing, not the complete docking base or a pre-wired harness. Compare the latch/keying and terminal layout before ordering; connector designations and fitment vary by model year and market.
+**Harness-side connector housing (Toyota OEM): `90980-11909`**. This is the five-position female, non-waterproof housing identified by the maintainer for the IR receiver connector (D45/W in the Altezza reference used here; do not confuse it with the six-position wired R8 in EWD452E). Toyota's [Wire Harness Repair Manual RM1022E, page D–40](https://svkworks.com/resources/Toyota%20Connectors.pdf#page=115) documents the housing shape. This part number is for the housing, not the complete docking base or a pre-wired harness. Compare the latch/keying and terminal layout before ordering; connector designations and fitment vary by model year and market.
 
 | D45 — docking base socket (5 pins, single row) | D45 — connected aftermarket pigtail (wire-entry side) |
 |---|---|
